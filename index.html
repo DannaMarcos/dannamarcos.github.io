@@ -187,33 +187,35 @@ async function pdf(d,who){
 const au=new Audio();au.loop=true;au.preload='auto';au.setAttribute('playsinline','');
 /* Plan B si el reproductor normal falla: Web Audio con el mismo archivo */
 let ctx=null,gain=null,src=null,planB=false,code='';
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-const wake=()=>{try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();gain=ctx.createGain();gain.gain.value=+$('vol').value;gain.connect(ctx.destination)}ctx.resume()?.catch?.(()=>{})}catch{}};
+const wake=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();gain=ctx.createGain();gain.gain.value=+$('vol').value;gain.connect(ctx.destination)}ctx.resume()?.catch?.(()=>{})}catch{}};
 const quiet=()=>{au.pause();try{src?.stop()}catch{}src=null};
 const within=(p,t)=>Promise.race([p,wait(t).then(()=>{throw{name:'Tiempo'}})]);
 let cur=null,st='off',pct=0,seq=0;
 au.volume=+(store.get('dv-vol')??.6);$('vol').value=au.volume;
-async function play(m){const k=++seq,ok=()=>k===seq;quiet();cur=m;st='load';pct=0;code='';wake();paint();
+async function play(m){const k=++seq,ok=()=>k===seq;quiet();cur=m;st='load';pct=0;code='';if(planB)wake();paint();
  try{let u;
   u='audio/'+m.slice(2)+'.mp3';
   if(!planB)try{au.src=u;await within(au.play(),15000);if(!ok())return;
     const t=au.currentTime;await wait(1200);if(!ok())return;if(!au.paused&&au.currentTime===t){await wait(4000);if(!ok())return;if(au.currentTime===t)throw{name:'SinAvance'}}
-    if(!src)ctx?.suspend?.().catch?.(()=>{});st='on';return paint()}
-   catch(e){if(!ok())return;code=e?.name||'Error';if(code==='NotAllowedError'){st='off';return paint()}au.pause();planB=true}
+    st=au.paused?'off':'on';return paint()}
+   catch(e){if(!ok())return;code=e?.name||'Error';if(code==='NotAllowedError'){st='off';return paint()}au.pause();planB=true;wake()}
   if(!ctx)throw{name:code||'SinAudio'};
   const f=await fetch(u);if(!f.ok)throw{name:'Archivo '+f.status};const raw=await f.arrayBuffer(),buf=await new Promise((y,n)=>{const p=ctx.decodeAudioData(raw,y,n);p?.catch?.(n)});if(!ok())return;
   await Promise.race([ctx.resume(),wait(1500)]);if(!ok())return;if(ctx.state!=='running'){st='off';return paint()}
   src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();st='on'}
  catch(e){if(!ok())return;quiet();st='err';code=e?.name||'Error'}
  paint()}
-const stop=()=>{seq++;quiet();st='off';cur=null;paint()};
-const pause=()=>{seq++;quiet();st='off';paint()};
+/* Si el iPad detiene el audio por su cuenta, la barra lo dice */
+au.addEventListener('pause',()=>{if(st==='on'&&!planB){st='off';paint()}});
+const stop=()=>{seq++;st='off';quiet();st='off';cur=null;paint()};
+const pause=()=>{seq++;st='off';quiet();paint()};
+let hush=false;
 const IC={on:'<svg width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg>',off:'<svg width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 1l14 9-14 9z"/></svg>'};
 function paint(){$('bar').hidden=!cur;const s=song(cur),on=st==='on'||st==='load';
  $('pp').innerHTML=on?IC.on:IC.off;$('pp').setAttribute('aria-label',on?'Pausar música':'Reproducir música');
  $('tn').textContent=s?s.n:'Música';$('ts').textContent={on:'Sonando',off:'Toca para escuchar',err:`No se pudo reproducir (${code}). Toca para reintentar`,load:pct?`Cargando ${Math.round(pct*100)} %`:'Preparando la música'}[st];
  document.querySelectorAll('[data-try]').forEach(b=>b.textContent=b.dataset.try===cur&&on?'Pausar':'Escuchar')}
-$('pp').onclick=()=>{if(st==='on'||st==='load'){pause();store.set('dv-quiet','1')}else{store.set('dv-quiet',null);play(cur)}};
+$('pp').onclick=()=>{if(st==='on'||st==='load'){pause();hush=true}else{hush=false;play(cur)}};
 /* Al tocar el reproductor de la canción se pausa la música de fondo */
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME'&&(st==='on'||st==='load'))pause()}));
 $('vol').oninput=e=>{au.volume=+e.target.value;if(gain)gain.gain.value=+e.target.value;store.set('dv-vol',e.target.value)};
@@ -272,7 +274,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-out],[data
  if(s.out!=null){if(st==='on'||st==='load')pause()}
  else if(s.begin){setSeen(s.begin,true);route();$('lect')?.scrollIntoView()}
  else if(s.intro){setSeen(s.intro,false);route();document.querySelector('.intro')?.scrollIntoView()}
- else if(s.play!=null){if(s.play&&!store.get('dv-quiet'))play(s.play)}
+ else if(s.play!=null){if(s.play&&!hush)play(s.play)}
  else if(s.try){cur===s.try&&(st==='on'||st==='load')?pause():play(s.try)}
  else if(s.copy){const d=all().find(x=>x.id===s.copy);navigator.clipboard.writeText(plain(d)).then(()=>{t.textContent='Copiado'},()=>say('No se pudo copiar. Selecciona el texto y cópialo.',6000))}
  else if(s.pdf)makePdf(t,all().find(x=>x.id===s.pdf));
