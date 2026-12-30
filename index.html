@@ -54,7 +54,7 @@ article .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18.5px;line-h
 .intro li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 14px}.intro li>b{grid-row:1/9;width:44px;height:44px;border-radius:50%;background:var(--act);color:var(--onact);display:grid;place-items:center;font:20px "Young Serif",Georgia,serif}
 .intro li>*:not(b){grid-column:2}.intro li h3{align-self:center;min-height:44px;display:flex;align-items:center}
 .intro .pray{padding:20px;gap:14px;margin-top:8px}@media(max-width:600px){.intro .pray{grid-column:1/-1!important}}
-.sign{width:min(230px,60vw);height:auto;justify-self:end}
+.sign{width:104px;height:auto;justify-self:end}
 .pn{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-wrap:wrap;gap:12px 28px}
 form{padding-block:32px;display:grid;gap:22px}
 label.f{display:grid;gap:6px;font-weight:600}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
@@ -176,8 +176,8 @@ async function pdf(d,who){
  const q=qsOf(d),a=ansOf(d);if(q.length){head('Mis respuestas');if(who)text(who,0,11,{c:SOFT,top:2});
   q.forEach((t,i)=>{text(`${i+1}. ${t}`,1,11.5,{top:14,keep:24});const r=a[t]?.trim();text(r||'Sin respuesta',0,11.5,{top:4,x:15,lh:1.55,c:r?INK:SOFT})})}
  /* firma al final */
- room(96);y-=26;out(`${rgb('#b9d3ce')} RG .8 w ${M} ${y.toFixed(1)} m ${PW-M} ${y.toFixed(1)} l S`);y-=14;
- out(`q ${rgb('#111111')} rg .34 0 0 -.34 ${(PW-M-526*.34).toFixed(1)} ${y.toFixed(1)} cm ${SIGN.replace(/M([^LZ]+)/g,'$1 m ').replace(/L([^LZ]+)/g,'$1 l ').replace(/Z/g,'h ')}f Q`);y-=50;
+ room(52);y-=20;
+ out(`q ${rgb('#111111')} rg .16 0 0 -.16 ${(PW-M-526*.16).toFixed(1)} ${y.toFixed(1)} cm ${SIGN.replace(/M([^LZ]+)/g,'$1 m ').replace(/L([^LZ]+)/g,'$1 l ').replace(/Z/g,'h ')}f Q`);y-=24;
  /* armado del archivo */
  const o=[],add=s=>o.push(s),n=pages.length,F=6+(img?1:0);
  add('<</Type/Catalog/Pages 2 0 R>>');add(`<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${F+1+i*2} 0 R`).join(' ')}]>>`);
