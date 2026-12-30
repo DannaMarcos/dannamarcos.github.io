@@ -209,31 +209,30 @@ async function play(m){const k=++seq,ok=()=>k===seq;quiet();cur=m;st='load';pct=
 au.addEventListener('pause',()=>{if(st==='on'&&!planB){st='off';paint()}});
 const stop=()=>{seq++;st='off';quiet();st='off';cur=null;paint()};
 const pause=()=>{seq++;st='off';quiet();paint()};
-let hush=false;
 const IC={on:'<svg width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg>',off:'<svg width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 1l14 9-14 9z"/></svg>'};
 function paint(){$('bar').hidden=!cur;const s=song(cur),on=st==='on'||st==='load';
  $('pp').innerHTML=on?IC.on:IC.off;$('pp').setAttribute('aria-label',on?'Pausar música':'Reproducir música');
  $('tn').textContent=s?s.n:'Música';$('ts').textContent={on:'Sonando',off:'Toca para escuchar',err:`No se pudo reproducir (${code}). Toca para reintentar`,load:pct?`Cargando ${Math.round(pct*100)} %`:'Preparando la música'}[st];
  document.querySelectorAll('[data-try]').forEach(b=>b.textContent=b.dataset.try===cur&&on?'Pausar':'Escuchar')}
-$('pp').onclick=()=>{if(st==='on'||st==='load'){pause();hush=true}else{hush=false;play(cur)}};
+$('pp').onclick=()=>{if(st==='on'||st==='load')pause();else play(cur)};
 /* Al tocar el reproductor de la canción se pausa la música de fondo */
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME'&&(st==='on'||st==='load'))pause()}));
 $('vol').oninput=e=>{au.volume=+e.target.value;if(gain)gain.gain.value=+e.target.value;store.set('dv-vol',e.target.value)};
 
 /* ---------- Vistas ---------- */
-const link=(d,cls,txt)=>`<a class="${cls}" href="#d-${esc(d.id)}" data-play="${esc(mus(d)||'')}">${txt}</a>`;
+const link=(d,cls,txt)=>`<a class="${cls}" href="#d-${esc(d.id)}" data-open="${esc(d.id)}">${txt}</a>`;
 const meta=d=>[fdate(d.date),d.author].filter(Boolean).map(esc).join(' · ');
 function home(){
  const l=all();if(!l.length)return`<section class="hero">${scene('amanecer')}<div class="in"><h1>Un momento de calma</h1><p>${ready?'Pronto habrá un devocional aquí.':failed?'No se pudieron cargar los devocionales. Revisa tu conexión y vuelve a abrir la página.':'Cargando los devocionales.'}</p></div></section>`;
  const t=today(),h=l.find(d=>(d.date||'')<=t)||l[0],s=song(mus(h)),v=verses(h.verse)[0];
- return`<section class="hero" style="--h:${dark(h.scene)}">${scene(h.scene)}<div class="in"><p>${meta(h)}</p><h1>${esc(h.title)}</h1>${v?`<p class="vs">${esc(v.t)}</p>`:''}<p>${esc(v?.c||h.ref)}</p><div class="row">${link(h,'btn go',s?'Leer con música':'Leer')}${s?`<span>${esc(s.n)}</span>`:''}</div></div></section>
+ return`<section class="hero" style="--h:${dark(h.scene)}">${scene(h.scene)}<div class="in"><p>${meta(h)}</p><h1>${esc(h.title)}</h1>${v?`<p class="vs">${esc(v.t)}</p>`:''}<p>${esc(v?.c||h.ref)}</p><div class="row">${link(h,'btn go','Comenzar el devocional')}</div></div></section>
  <section class="in list"><h2>Todos los devocionales</h2><input id="q" type="search" placeholder="Buscar por título, pasaje o texto" aria-label="Buscar devocionales"><div class="cards" id="cards"></div></section>`}
 function cards(){const c=$('cards');if(!c)return;const n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=n($('q').value.trim());
  const r=items.filter(d=>!q||n([d.title,d.ref,d.verse,d.body,d.author].join(' ')).includes(q));
  c.innerHTML=r.map(d=>link(d,'',`${scene(d.scene)}<h3>${esc(d.title)}</h3><span>${esc(d.ref)}</span><span class="s">${[meta(d),esc(song(mus(d))?.n)].filter(Boolean).join(' · ')}</span>`)).join('')||'<p>No hay devocionales con esas palabras.</p>'}
 function reader(d){const l=all(),i=l.indexOf(d),a=l[i+1],b=l[i-1],v=verses(d.verse),q=qsOf(d),an=ansOf(d);
- return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p>${songBtn(d)}</div></section>
- ${player(d)}${seen(d.id)?'':`<article class="in read intro">${INTRO}<div><button class="go" data-begin="${esc(d.id)}">Comenzar la lectura</button></div></article>`}
+ return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p>${seen(d.id)?songBtn(d):''}</div></section>
+ ${seen(d.id)?player(d):''}${seen(d.id)?'':`<article class="in read intro">${INTRO}<div class="row">${song(mus(d))?`<button class="go" data-begin="${esc(d.id)}" data-play="${esc(mus(d))}">Hacer el devocional con música</button><button data-begin="${esc(d.id)}">Leer sin música</button>`:`<button class="go" data-begin="${esc(d.id)}">Comenzar la lectura</button>`}</div></article>`}
  <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">Ver la introducción</button></div>${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}<div class="txt">${esc(clean(d.body).trim())}</div>
  ${d.prayer?`<section class="pray"><h2>Oración</h2><div class="txt">${esc(clean(d.prayer).trim())}</div></section>`:''}
  ${q.length?`<section id="qs" data-id="${esc(d.id)}"><h2>Preguntas para reflexionar</h2>${q.map((t,i)=>`<label for="a-${i}">${i+1}. ${esc(t)}<textarea id="a-${i}" data-q="${esc(t)}" rows="4" maxlength="6000" placeholder="Escribe tu respuesta">${esc(an[t])}</textarea></label>`).join('')}<label for="who">Tu nombre para el PDF (opcional)<input id="who" maxlength="80" value="${esc(reader1())}"></label><p class="s">Tus respuestas se guardan solo en este dispositivo. Nadie más las ve, a menos que compartas tu PDF.</p></section>`:''}
@@ -255,9 +254,8 @@ const INTRO=`<h2>Bienvenido a tus devocionales diarios 🤍</h2>
 <li><b aria-hidden="true">3</b><h3>Responde las preguntas</h3><p>Dedica tiempo a responder las preguntas y conversa sobre tus respuestas con el Espíritu Santo. Puedes escribir lo que Él traiga a tu corazón y aquello que estés procesando.</p></li>
 <li><b aria-hidden="true">4</b><h3>Disfruta este tiempo con el Padre</h3><p>Recibe este momento como un espacio de frescura y conexión con Dios. Él sigue hablando hoy; desea conocerte profundamente y también darse a conocer a tu vida.</p></li></ol>
 <p class="vs">✨ ¡Es tiempo de comenzar!</p>`;
-/* La introducción abre cada devocional; tras "Comenzar" no se repite ese día en ese devocional */
-const begun={};const seen=id=>begun[id]??(store.get('dv-ok-'+id)===today());
-const setSeen=(id,v)=>{begun[id]=v;store.set('dv-ok-'+id,v?today():null)};
+/* La introducción abre siempre cada devocional; la música y la lectura empiezan después */
+const begun={};const seen=id=>!!begun[id];const setSeen=(id,v)=>{begun[id]=v};
 let view='';
 function route(){
  const h=location.hash.slice(1)||'inicio',id=h.slice(2),d=h.startsWith('d-')&&all().find(x=>x.id===id);
@@ -266,15 +264,15 @@ function route(){
  else if(h==='musica')html=music();
  else html=h==='inicio'||ready?home():'<section class="in list"><h1>Cargando</h1></section>';
  if(moved&&cur&&cur!==m)stop();
- if(m&&!cur){cur=m;st='off'}
+ if(m&&!cur&&seen(id)){cur=m;st='off'}
  app.innerHTML=html;if($('q'))cards();paint();if(moved)scrollTo(0,0)}
 /* ---------- Acciones ---------- */
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q')return cards();if(t.id==='who')return store.set('dv-reader',t.value||null);if(t.dataset.q){const id=$('qs').dataset.id,a=ans[id]||={};a[t.dataset.q]=t.value;store.set('dv-a-'+id,JSON.stringify(a))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-out],[data-begin],[data-intro],[data-play],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
  if(s.out!=null){if(st==='on'||st==='load')pause()}
- else if(s.begin){setSeen(s.begin,true);route();$('lect')?.scrollIntoView()}
- else if(s.intro){setSeen(s.intro,false);route();document.querySelector('.intro')?.scrollIntoView()}
- else if(s.play!=null){if(s.play&&!hush)play(s.play)}
+ else if(s.open){setSeen(s.open,false);if(cur)stop()}
+ else if(s.begin){setSeen(s.begin,true);if(s.play)play(s.play);route();$('lect')?.scrollIntoView()}
+ else if(s.intro){setSeen(s.intro,false);if(cur)stop();route();document.querySelector('.intro')?.scrollIntoView()}
  else if(s.try){cur===s.try&&(st==='on'||st==='load')?pause():play(s.try)}
  else if(s.copy){const d=all().find(x=>x.id===s.copy);navigator.clipboard.writeText(plain(d)).then(()=>{t.textContent='Copiado'},()=>say('No se pudo copiar. Selecciona el texto y cópialo.',6000))}
  else if(s.pdf)makePdf(t,all().find(x=>x.id===s.pdf));
