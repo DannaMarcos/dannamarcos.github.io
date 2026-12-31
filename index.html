@@ -49,7 +49,7 @@ article .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18.5px;line-h
 .verses{display:grid;gap:18px}.verses blockquote{margin:0;padding-bottom:18px;border-bottom:1px solid var(--line);display:grid;gap:8px}.verses .vs{white-space:pre-wrap;overflow-wrap:anywhere}
 .verses cite{font-style:normal;font-weight:700;color:var(--act)}
 #qs{display:grid;gap:22px}#qs label{display:grid;gap:8px;font-weight:600;overflow-wrap:anywhere}#qs textarea{line-height:1.6}
-.song{padding-top:32px;display:grid;gap:12px}.song iframe{width:100%;border:0;border-radius:12px;display:block}.song .yt{aspect-ratio:16/9;height:auto}
+.song{background:var(--mist);padding-block:28px;scroll-margin-top:0}.song .in{display:grid;gap:14px}.song iframe{width:100%;border:0;border-radius:12px;display:block}.song .yt{aspect-ratio:16/9;height:auto}
 .intro{font-size:18.5px;line-height:1.7}.intro ol{list-style:none;margin:0;padding:0;display:grid;gap:30px}
 .intro li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 14px}.intro li>b{grid-row:1/9;width:44px;height:44px;border-radius:50%;background:var(--act);color:var(--onact);display:grid;place-items:center;font:20px "Young Serif",Georgia,serif}
 .intro li>*:not(b){grid-column:2}.intro li h3{align-self:center;min-height:44px;display:flex;align-items:center}
@@ -136,10 +136,10 @@ const qsOf=d=>clean(d.questions).split('\n').map(q=>q.replace(/^\s*(\d+[.)-]+|[-
 /* Canción de otro artista: solo un enlace https, que se abre fuera de la página */
 const songUrl=t=>{const x=clean(t).trim();if(!x)return'';const m=x.match(/https?:\/\/\S+/i)?.[0]||(/^[\w-]+(\.[\w-]+)+\/\S*$/.test(x)?'https://'+x:'');try{const u=new URL(m.replace(/^http:/i,'https:'));return u.protocol==='https:'&&!u.username?u.href:''}catch{return''}};
 const songAt=u=>{const h=new URL(u).hostname,is=d=>h===d||h.endsWith('.'+d);return is('spotify.com')||is('spotify.link')?'en Spotify':is('youtube.com')||is('youtu.be')?'en YouTube':is('music.apple.com')?'en Apple Music':is('deezer.com')?'en Deezer':'en '+h.replace(/^www\./,'')};
-const songBtn=d=>{const u=songUrl(d.link);return u?`<div class="row"><a class="btn" data-out href="${esc(u)}" target="_blank" rel="noopener noreferrer">Escuchar ${esc(songAt(u))}</a>${d.linkName?`<span>${esc(d.linkName)}</span>`:''}</div>`:''};
+const songBtn=d=>{const u=songUrl(d.link);return u?`<div class="row"><a class="btn" data-out href="${esc(u)}" target="_blank" rel="noopener noreferrer">Escuchar ${esc(songAt(u))}</a></div>`:''};
 const player=d=>{const u=songUrl(d.link);if(!u)return'';const x=new URL(u),sp=x.hostname==='open.spotify.com'&&x.pathname.match(/\/(track|album|playlist)\/([A-Za-z0-9]+)/),yt=/(^|\.)youtube\.com$/.test(x.hostname)?x.searchParams.get('v'):x.hostname==='youtu.be'?x.pathname.slice(1):'';
  const f=sp?`<iframe title="Canción en Spotify" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" height="${sp[1]==='track'?152:352}" allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe>`:yt&&/^[\w-]{6,20}$/.test(yt)?`<iframe class="yt" title="Canción en YouTube" src="https://www.youtube-nocookie.com/embed/${yt}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe>`:'';
- return f?`<section class="in read song"><h2>Canción para este devocional</h2>${f}</section>`:''};
+ return`<section class="song" id="song"><div class="in read"><h2>La canción de hoy</h2><p>No te olvides de escuchar ${d.linkName?`<strong>${esc(d.linkName)}</strong>`:'la canción que escogí para este día'}. Puedes ponerla antes de leer; la música de fondo se pausará sola.</p>${f}${songBtn(d)}</div></section>`};
 let ans={};
 const ansOf=d=>{if(!ans[d.id]){let a=null;try{a=JSON.parse(store.get('dv-a-'+d.id))}catch{}ans[d.id]=a&&typeof a==='object'?a:{}}return ans[d.id]};
 const reader1=()=>store.get('dv-reader')||'';
@@ -239,7 +239,7 @@ function cards(){const c=$('cards');if(!c)return;const n=s=>String(s||'').normal
  const r=items.filter(d=>!q||n([d.title,d.ref,d.verse,d.body,d.author].join(' ')).includes(q));
  c.innerHTML=r.map(d=>link(d,'',`${scene(d.scene)}<h3>${esc(d.title)}</h3><span>${esc(d.ref)}</span><span class="s">${[meta(d),esc(song(mus(d))?.n)].filter(Boolean).join(' · ')}</span>`)).join('')||'<p>No hay devocionales con esas palabras.</p>'}
 function reader(d){const l=all(),i=l.indexOf(d),a=l[i+1],b=l[i-1],v=verses(d.verse),q=qsOf(d),an=ansOf(d);
- return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p>${seen(d.id)?songBtn(d):''}</div></section>
+ return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p></div></section>
  ${seen(d.id)?player(d):''}${seen(d.id)?'':`<article class="in read intro">${INTRO}<div class="row">${song(mus(d))?`<button class="go" data-begin="${esc(d.id)}" data-play="${esc(mus(d))}">Hacer el devocional con música</button><button data-begin="${esc(d.id)}">Leer sin música</button>`:`<button class="go" data-begin="${esc(d.id)}">Comenzar la lectura</button>`}</div></article>`}
  <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">Ver la introducción</button></div>${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}<div class="txt">${esc(clean(d.body).trim())}</div>
  ${d.prayer?`<section class="pray"><h2>Oración</h2><div class="txt">${esc(clean(d.prayer).trim())}</div></section>`:''}
@@ -280,7 +280,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='q')return cards();i
 document.addEventListener('click',e=>{const t=e.target.closest('[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
  if(s.out!=null){if(st==='on'||st==='load')pause()}
  else if(s.open){setSeen(s.open,false);if(cur)stop()}
- else if(s.begin){setSeen(s.begin,true);if(s.play)play(s.play);route();$('lect')?.scrollIntoView()}
+ else if(s.begin){setSeen(s.begin,true);if(s.play)play(s.play);route();($('song')||$('lect'))?.scrollIntoView()}
  else if(s.intro){setSeen(s.intro,false);if(cur)stop();route();document.querySelector('.intro')?.scrollIntoView()}
  else if(s.try){cur===s.try&&(st==='on'||st==='load')?pause():play(s.try)}
  else if(s.copy){const d=all().find(x=>x.id===s.copy);navigator.clipboard.writeText(plain(d)).then(()=>{t.textContent='Copiado'},()=>say('No se pudo copiar. Selecciona el texto y cópialo.',6000))}
