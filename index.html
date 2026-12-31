@@ -101,7 +101,9 @@ dialog p{margin-block:10px 20px}
 const $=i=>document.getElementById(i), app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* Enlace de revisión de Danna: muestra abierto lo que aún está programado */
+const PRE=new URLSearchParams(location.search).has('revisar');
+const today=()=>{const d=new Date();if(PRE)d.setDate(d.getDate()+30);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(X.loc,{day:'numeric',month:'long',year:'numeric'}):''};
 
 /* ---------- Idiomas: todos los textos de la página ---------- */
@@ -368,7 +370,7 @@ function route(){
 /* ---------- Conteo anónimo de visitas: solo la pantalla vista, nunca nombres ni respuestas ---------- */
 const slug=d=>clean((d.base||d).title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 const told=new Set();
-const count=p=>{if(told.has(p))return;told.add(p);try{window.va('pageview',{path:p,route:p})}catch{}};
+const count=p=>{if(PRE||told.has(p))return;told.add(p);try{window.va('pageview',{path:p,route:p})}catch{}};
 /* Llegó al final: ya empezó la lectura y alcanzó a ver los botones de cierre */
 const endEye='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){const d=all().find(x=>x.id===e.target.dataset.pdf);if(d&&seen(d.id))count('/3-llego-al-final/'+slug(d))}})):null;
 const watchEnd=()=>{endEye?.disconnect();const b=app.querySelector('#lect:not([hidden]) [data-pdf]');if(b)endEye?.observe(b)};
@@ -391,6 +393,7 @@ async function makePdf(b,d){const t0=b.textContent;b.disabled=true;b.textContent
  b.disabled=false;b.textContent=t0}
 /* ---------- Inicio ---------- */
 const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||'');
+if(PRE)document.querySelector('.langs .in').insertAdjacentHTML('afterbegin','<p style="flex-basis:100%;color:var(--act)">Vista previa para Danna. Los lectores todavía no lo ven abierto.</p>');
 setLang(lang);addEventListener('hashchange',route);route();
 /* Un devocional con fecha futura no aparece hasta que llega su día */
 fetch('devocionales.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{raw=l;sift();ready=true}).catch(()=>{failed=true}).then(route);
