@@ -5,6 +5,8 @@
 <meta property="og:title" content="Devocionales diarios"><meta property="og:description" content="Un momento para acercarte a Dios, con música y preguntas para reflexionar."><meta property="og:locale" content="es_EC">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js" data-disable-auto-track="1"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#10302f,#e4f1ee);--soft:light-dark(#4b6664,#a3bfbb);--mist:light-dark(#e6f3f0,#133032);--line:light-dark(#b9d3ce,#2c5052);--act:light-dark(#c23a26,#ff9078);--onact:light-dark(#fff,#2a0b05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -350,14 +352,21 @@ function route(){
  if(moved&&cur&&cur!==m)stop();
  if(m&&!cur&&seen(id)){cur=m;st='off'}
  $('back').hidden=h==='inicio'||!!html.includes('id="cards"');$('logo').hidden=!$('back').hidden;
- app.innerHTML=html;if($('q'))cards();paint();if(moved)scrollTo(0,0)}
+ app.innerHTML=html;if($('q'))cards();paint();if(ready){count(h==='musica'?'/musica':d?'/1-abrio/'+slug(d):'/');watchEnd()}if(moved)scrollTo(0,0)}
+/* ---------- Conteo anónimo de visitas: solo la pantalla vista, nunca nombres ni respuestas ---------- */
+const slug=d=>clean((d.base||d).title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+const told=new Set();
+const count=p=>{if(told.has(p))return;told.add(p);try{window.va('pageview',{path:p,route:p})}catch{}};
+/* Llegó al final: ya empezó la lectura y alcanzó a ver los botones de cierre */
+const endEye='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){const d=all().find(x=>x.id===e.target.dataset.pdf);if(d&&seen(d.id))count('/3-llego-al-final/'+slug(d))}})):null;
+const watchEnd=()=>{endEye?.disconnect();const b=app.querySelector('#lect:not([hidden]) [data-pdf]');if(b)endEye?.observe(b)};
 /* ---------- Acciones ---------- */
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q')return cards();if(t.id==='who')return store.set('dv-reader',t.value||null);if(t.dataset.q){const id=$('qs').dataset.id,a=ans[id]||={};a[t.dataset.q]=t.value;store.set('dv-a-'+id,JSON.stringify(a))}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-lang],[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
  if(s.lang){setLang(s.lang);sift();route()}
  else if(s.out!=null){if(st==='on'||st==='load')pause()}
  else if(s.open){setSeen(s.open,false);if(cur)stop()}
- else if(s.begin){setSeen(s.begin,true);if(s.play)play(s.play);route();($('song')||$('lect'))?.scrollIntoView()}
+ else if(s.begin){setSeen(s.begin,true);{const d=all().find(x=>x.id===s.begin);if(d)count('/2-empezo/'+slug(d))}if(s.play)play(s.play);route();($('song')||$('lect'))?.scrollIntoView()}
  else if(s.intro){setSeen(s.intro,false);if(cur)stop();route();document.querySelector('.intro')?.scrollIntoView()}
  else if(s.try){cur===s.try&&(st==='on'||st==='load')?pause():play(s.try)}
  else if(s.copy){const d=all().find(x=>x.id===s.copy);navigator.clipboard.writeText(plain(d)).then(()=>{t.textContent=X.copied},()=>say(X.copyErr,6000))}
