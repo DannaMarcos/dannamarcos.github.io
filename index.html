@@ -37,6 +37,10 @@ header a.nav{padding:10px 2px;font-weight:600}
 .hero p{max-width:60ch}.hero .btn:not(.go),.hero button:not(.go){border-color:#ffffff80;color:#fff}
 .hero .go{background:#fff;color:#0f3536;border-color:#fff}.hero :focus-visible{outline-color:#fff}
 .vs{font:clamp(19px,2.6vw,24px)/1.45 "Young Serif",Georgia,serif}
+.veil{display:grid}.veil>*{grid-area:1/1}.veil .sc{height:clamp(400px,46vw,480px)}
+.over{z-index:1;background:#59636ecc;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px 16px}.over p{font-weight:600}
+.clock{display:flex;gap:10px}.clock span{display:grid;justify-items:center;gap:2px;width:92px;padding:12px 6px 10px;border-radius:14px;background:#1c2630cc;font-size:14px}.clock b{font:400 40px/1.1 "Young Serif",Georgia,serif;font-variant-numeric:tabular-nums}
+.locked .shut{animation:none!important;opacity:1}.locked .lid,.locked .beam,.locked .fly{animation:none!important;opacity:0}
 /* El cofre se abre, las estrellas salen y quedan titilando (solo en la portada del devocional) */
 .lid,.shut{transform-origin:400px 368px}.tw path{transform-box:fill-box;transform-origin:center}
 .hero .shut{animation:shut .7s .7s ease-in both}.hero .lid{animation:lid .6s 1.4s cubic-bezier(.2,1.5,.5,1) both}.hero .beam{animation:beam 1.8s 1.5s ease-out both}
@@ -137,7 +141,15 @@ const P={
  gracia:{n:'Gracia',d:'Piano grave y pausado'}};
 
 /* ---------- Datos ---------- */
-let items=[],ready=false,failed=false;
+let raw=[],items=[],ready=false,failed=false;
+/* Próximo devocional: se anuncia bloqueado, con reloj, hasta la medianoche de su día en la hora de cada lector */
+const opens=d=>{const[y,m,a]=d.date.split('-').map(Number);return new Date(y,m-1,a).getTime()};
+const sift=()=>{items=raw.filter(d=>(d.date||'')<=today()).sort(byDate)};
+const nextUp=()=>{const n=raw.filter(d=>(d.date||'')>today()).sort((a,b)=>a.date.localeCompare(b.date))[0];return n&&opens(n)-Date.now()<36*36e5?n:null};
+const left=d=>{const t=Math.max(0,Math.ceil((opens(d)-Date.now())/1000));return[Math.floor(t/3600),Math.floor(t/60)%60,t%60]};
+const clock=d=>left(d).map((n,i)=>`<span><b>${String(n).padStart(2,'0')}</b>${['horas','minutos','segundos'][i]}</span>`).join('');
+const LOCK='<svg width="64" height="76" viewBox="0 0 64 76" aria-hidden="true"><path d="M16 34V22a16 16 0 0 1 32 0v12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="5" y="32" width="54" height="42" rx="9" fill="#fff"/><circle cx="32" cy="49" r="6" fill="#4b5560"/><path d="M29 50h6l2 13H27z" fill="#4b5560"/></svg>';
+function locked(n,h){return`<section class="hero locked" style="--h:${dark(n.scene)}"><div class="veil">${scene(n.scene)}<div class="over">${LOCK}<p>Este devocional se desbloquea en</p><div class="clock" id="clock" role="timer" aria-label="Tiempo que falta para que se abra el devocional">${clock(n)}</div><p>Se abre a las 12 de la noche</p></div></div><div class="in"><p>Próximo devocional</p><h1>${esc(n.title)}</h1>${h?`<p>Mientras tanto, haz el de hoy: <strong>${esc(h.title)}</strong></p><div class="row">${link(h,'btn go','Hacer el devocional de hoy')}</div>`:''}</div></section>`}
 const all=()=>items;
 const song=m=>m?.startsWith('p:')?P[m.slice(2)]||null:null;
 const mus=d=>d.music==='none'?null:song(d.music)?d.music:'p:alba';
@@ -250,8 +262,8 @@ const link=(d,cls,txt)=>`<a class="${cls}" href="#d-${esc(d.id)}" data-open="${e
 const meta=d=>[fdate(d.date),d.author].filter(Boolean).map(esc).join(' · ');
 function home(){
  const l=all();if(!l.length)return`<section class="hero">${scene('amanecer')}<div class="in"><h1>Un momento de calma</h1><p>${ready?'Pronto habrá un devocional aquí.':failed?'No se pudieron cargar los devocionales. Revisa tu conexión y vuelve a abrir la página.':'Cargando los devocionales.'}</p></div></section>`;
- const t=today(),h=l.find(d=>(d.date||'')<=t)||l[0],s=song(mus(h)),v=verses(h.verse)[0];
- return`<section class="hero" style="--h:${dark(h.scene)}">${scene(h.scene)}<div class="in"><p>${meta(h)}</p><h1>${esc(h.title)}</h1>${v?`<p class="vs">${esc(v.t)}</p>`:''}<p>${esc(v?.c||h.ref)}</p><div class="row">${link(h,'btn go','Comenzar el devocional')}</div></div></section>
+ const t=today(),h=l.find(d=>(d.date||'')<=t)||l[0],s=song(mus(h)),v=verses(h.verse)[0],n=nextUp();
+ return`${n?locked(n,h):`<section class="hero" style="--h:${dark(h.scene)}">${scene(h.scene)}<div class="in"><p>${meta(h)}</p><h1>${esc(h.title)}</h1>${v?`<p class="vs">${esc(v.t)}</p>`:''}<p>${esc(v?.c||h.ref)}</p><div class="row">${link(h,'btn go','Comenzar el devocional')}</div></div></section>`}
  <section class="in list"><h2>Todos los devocionales</h2><input id="q" type="search" placeholder="Buscar por título, pasaje o texto" aria-label="Buscar devocionales"><div class="cards" id="cards"></div></section>`}
 function cards(){const c=$('cards');if(!c)return;const n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=n($('q').value.trim());
  const r=items.filter(d=>!q||n([d.title,d.ref,d.verse,d.body,d.author].join(' ')).includes(q));
@@ -287,7 +299,7 @@ let view='';
 function route(){
  const h=location.hash.slice(1)||'inicio',id=h.slice(2),d=h.startsWith('d-')&&all().find(x=>x.id===id);
  const moved=h!==view;view=h;let m=null,html;
- if(h.startsWith('d-')){if(d){html=reader(d);m=mus(d)}else html=`<section class="in list"><h1>${ready?'Este devocional ya no está':'Cargando'}</h1><div><a class="btn" href="#inicio">Ver todos</a></div></section>`}
+ if(h.startsWith('d-')){if(d){html=reader(d);m=mus(d)}else if(ready&&nextUp()?.id===id)html=home();else html=`<section class="in list"><h1>${ready?'Este devocional ya no está':'Cargando'}</h1><div><a class="btn" href="#inicio">Ver todos</a></div></section>`}
  else if(h==='musica')html=music();
  else html=h==='inicio'||ready?home():'<section class="in list"><h1>Cargando</h1></section>';
  if(moved&&cur&&cur!==m)stop();
@@ -313,6 +325,10 @@ async function makePdf(b,d){const t0=b.textContent;b.disabled=true;b.textContent
 const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(a.title||'').localeCompare(b.title||'');
 addEventListener('hashchange',route);route();
 /* Un devocional con fecha futura no aparece hasta que llega su día */
-fetch('devocionales.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{items=l.filter(d=>(d.date||'')<=today()).sort(byDate);ready=true}).catch(()=>{failed=true}).then(route);
+fetch('devocionales.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(l=>{raw=l;sift();ready=true}).catch(()=>{failed=true}).then(route);
+/* El reloj avanza cada segundo; a la medianoche el devocional se abre solo, sin recargar */
+let day=today();
+setInterval(()=>{if(!ready)return;if(day!==today()){day=today();sift();if($('clock')||view==='inicio'){route();scrollTo(0,0)}return}
+ const c=$('clock'),n=c&&nextUp();if(n){const v=left(n);c.querySelectorAll('b').forEach((b,i)=>{const x=String(v[i]).padStart(2,'0');if(b.textContent!==x)b.textContent=x})}},500);
 }
 </script></body></html>
