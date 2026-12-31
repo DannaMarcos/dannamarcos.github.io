@@ -155,8 +155,8 @@ pt:{loc:'pt-BR',doc:'Devocionais diários',ask:'Em que idioma você deseja ler?'
   'Leia os versículos com calma','Recomendo ler cada passagem bíblica umas três vezes. Pare para refletir e permita que o Espírito Santo lhe mostre o que deseja falar com você antes de ler o devocional.',
   'Responda às perguntas','Dedique tempo para responder às perguntas e converse sobre as suas respostas com o Espírito Santo. Você pode escrever o que Ele trouxer ao seu coração e aquilo que estiver processando.',
   'Aproveite este tempo com o Pai','Receba este momento como um espaço de refrigério e conexão com Deus. Ele continua falando hoje; deseja conhecer você profundamente e também se dar a conhecer na sua vida.','✨ É hora de começar!']}};
-const pick=l=>{l=String(l||'').slice(0,2).toLowerCase();return Object.hasOwn(S,l)?l:''};
-let lang=pick(new URLSearchParams(location.search).get('lang'))||pick(store.get('dv-lang'))||'es',X=S[lang];
+/* Siempre se empieza en español; el cambio de idioma vale solo para esa visita */
+let lang='es',X=S.es;store.set('dv-lang',null);
 /* Cada devocional trae sus traducciones en "tr"; si falta una, se muestra en español */
 const loc=d=>{const t=lang!=='es'&&d.tr?.[lang];return t?{...d,...t,base:d}:d};
 const setLang=l=>{lang=l;X=S[l];document.documentElement.lang=l;document.title=X.doc;$('logo').textContent=X.logo;$('backT').textContent=X.back;$('navM').textContent=X.nav;$('bar').setAttribute('aria-label',X.bar);$('vol').setAttribute('aria-label',X.vol);$('langQ').textContent=X.ask;document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l))};
@@ -354,7 +354,7 @@ function route(){
 /* ---------- Acciones ---------- */
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q')return cards();if(t.id==='who')return store.set('dv-reader',t.value||null);if(t.dataset.q){const id=$('qs').dataset.id,a=ans[id]||={};a[t.dataset.q]=t.value;store.set('dv-a-'+id,JSON.stringify(a))}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-lang],[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
- if(s.lang){store.set('dv-lang',s.lang);setLang(s.lang);sift();route()}
+ if(s.lang){setLang(s.lang);sift();route()}
  else if(s.out!=null){if(st==='on'||st==='load')pause()}
  else if(s.open){setSeen(s.open,false);if(cur)stop()}
  else if(s.begin){setSeen(s.begin,true);if(s.play)play(s.play);route();($('song')||$('lect'))?.scrollIntoView()}
