@@ -37,6 +37,14 @@ header a.nav{padding:10px 2px;font-weight:600}
 .hero p{max-width:60ch}.hero .btn:not(.go),.hero button:not(.go){border-color:#ffffff80;color:#fff}
 .hero .go{background:#fff;color:#0f3536;border-color:#fff}.hero :focus-visible{outline-color:#fff}
 .vs{font:clamp(19px,2.6vw,24px)/1.45 "Young Serif",Georgia,serif}
+/* El cofre se abre, las estrellas salen y quedan titilando (solo en la portada del devocional) */
+.lid,.shut{transform-origin:400px 368px}.tw path{transform-box:fill-box;transform-origin:center}
+.hero .shut{animation:shut .7s .7s ease-in both}.hero .lid{animation:lid .6s 1.4s cubic-bezier(.2,1.5,.5,1) both}.hero .beam{animation:beam 1.8s 1.5s ease-out both}
+.hero .fly{animation:fly 2s var(--d) cubic-bezier(.16,.8,.3,1) both;transform-origin:0 0}.hero .tw path{animation:tw var(--t) var(--e) ease-in-out infinite alternate}
+@keyframes shut{0%{opacity:1;transform:scaleY(1)}30%{opacity:1;transform:scaleY(1.06)}99%{opacity:1;transform:scaleY(0)}100%{opacity:0;transform:scaleY(0)}}
+@keyframes lid{from{transform:scaleY(0)}to{transform:none}}@keyframes beam{from{opacity:0}to{opacity:1}}
+@keyframes fly{0%{transform:translate(var(--x),var(--y));opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes tw{to{transform:scale(.45) rotate(18deg);opacity:.25}}
 .list{padding-block:40px;display:grid;gap:22px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:30px 24px}
 .cards a{text-decoration:none;display:grid;gap:6px;align-content:start}
@@ -91,7 +99,15 @@ const SC={
  lago:{n:'Lago',s:['#83c5cf','#fbe6cf'],sun:[420,180,44,'#fff'],h:['#8fb8ba','#4b8b93','#2a6f7c','#0f4550'],lake:1},
  atardecer:{n:'Atardecer',s:['#c8455a','#ffb36b'],sun:[300,265,74,'#ffe9a8'],h:['#c5605b','#87434f','#4d3042','#2b2233']},
  noche:{n:'Noche',s:['#0d2436','#3d7080'],sun:[590,110,34,'#f3f6e6'],h:['#2f5d6b','#214a55','#173842','#0d282f'],stars:1},
- lluvia:{n:'Lluvia',s:['#6d8b95','#cfdcda'],h:['#9db3b2','#6b8c8b','#3f6866','#1d4746'],rain:1}};
+ lluvia:{n:'Lluvia',s:['#6d8b95','#cfdcda'],h:['#9db3b2','#6b8c8b','#3f6866','#1d4746'],rain:1},
+ suenos:{n:'Sueños',s:['#274a78','#ffc9a3'],sun:[655,238,46,'#fff0c9'],h:['#b98fa0','#6d7299','#3f5c86','#17324f'],box:1}};
+/* Un cofre olvidado que se abre: los sueños salen como estrellas */
+const star=(x,y,r,o=1)=>`<path d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}z" fill="#fff6d2" opacity="${o}"/>`;
+const chest=g=>`<defs><linearGradient id="${g}b" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff0c0" stop-opacity=".55"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></linearGradient></defs><path class="beam" d="M344 372L270 110H570L456 372z" fill="url(#${g}b)"/>
+<g class="lid"><path d="M334 366V336Q334 306 364 306H436Q466 306 466 336V366z" fill="#8a4f33"/><path d="M344 366V338Q344 316 366 316H434Q456 316 456 338V366z" fill="#5e3322"/><path d="M360 306h12v60h-12zM428 306h12v60h-12z" fill="#e9b765"/></g>
+<ellipse class="beam" cx="400" cy="368" rx="60" ry="12" fill="#fff3c4"/><g class="shut" opacity="0"><path d="M332 372V352Q332 326 362 326H438Q468 326 468 352V372z" fill="#c67d4f"/><path d="M360 326h12v46h-12zM428 326h12v46h-12z" fill="#e9b765"/></g>
+<path d="M334 368H466V432Q466 440 458 440H342Q334 440 334 432z" fill="#b56a42"/><path d="M334 368H466V382H334z" fill="#d08a58"/><path d="M360 368h12v72h-12zM428 368h12v72h-12z" fill="#e9b765"/><rect x="388" y="374" width="24" height="26" rx="4" fill="#e9b765"/><circle cx="400" cy="385" r="4" fill="#5e3322"/>
+${[[398,340,20],[372,300,14],[430,288,24],[392,250,18],[452,232,15],[415,205,13],[478,190,22],[528,212,12],[442,158,11],[560,160,17],[350,212,10,.8],[596,176,11,.85],[640,130,14,.8],[312,150,10,.7],[500,120,13,.8],[96,96,8,.6],[180,60,10,.6],[710,80,9,.6]].map((a,i)=>`<g class="fly" style="--x:${400-a[0]}px;--y:${365-a[1]}px;--d:${(1.5+i*.16).toFixed(2)}s"><g class="tw" style="--t:${(1.7+i*37%17/10).toFixed(1)}s;--e:${(3.2+i*.16+i%5*.3).toFixed(2)}s">${star(...a)}</g></g>`).join('')}`;
 let gid=0;
 const scene=k=>{const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
  if(c.stars)for(let i=0;i<46;i++)x+=`<circle cx="${(i*173)%800}" cy="${(i*97)%250}" r="${1+i%3*.6}" fill="#fff" opacity="${.45+i%4*.15}"/>`;
@@ -100,12 +116,14 @@ const scene=k=>{const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
  x+=c.lake?`<path fill="${c.h[2]}" d="M0 345H800V500H0z"/><g fill="#fff" opacity=".45"><rect x="350" y="356" width="150" height="4" rx="2"/><rect x="380" y="372" width="95" height="4" rx="2"/><rect x="330" y="390" width="170" height="5" rx="2"/></g>`
  :`<path fill="${c.h[2]}" d="M0 385C130 330 250 345 370 380S640 400 800 345V500H0z"/><path fill="#fff" opacity=".13" d="M0 385C130 330 250 345 370 380 300 372 160 360 0 400z"/>`;
  x+=`<path fill="${c.h[3]}" d="M0 430C160 385 300 440 440 432S680 390 800 425V500H0z"/><g fill="${c.h[3]}"><path d="M640 425c-26-8-30-44-8-62 6-18 30-18 36 0 22 18 18 54-8 62v14h-20z"/><path d="M704 424c-16-5-19-28-5-40 4-12 20-12 24 0 14 12 11 35-5 40v10h-14z"/></g>`;
+ if(c.box)x+=chest(g);
  if(c.rain)for(let i=0;i<60;i++){const a=(i*137)%800,b=(i*83)%380;x+=`<path d="M${a} ${b}l-6 22" stroke="#fff" stroke-width="2" opacity=".4"/>`}
  return `<svg class="sc" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${c.s[0]}"/><stop offset=".7" stop-color="${c.s[1]}"/></linearGradient></defs><rect width="800" height="500" fill="url(#${g})"/>${x}</svg>`};
 const dark=k=>(SC[k]||SC.amanecer).h[3];
 
 /* ---------- Pistas ambientales: archivos audio/<clave>.mp3 ---------- */
 const P={
+ promesa:{n:'Promesa',d:'Piano suave que crece con cuerdas'},
  alba:{n:'Alba',d:'Piano suave y cuerdas'},
  aguas:{n:'Aguas de reposo',d:'Arpa con agua de fondo'},
  santuario:{n:'Santuario',d:'Órgano y voces de cuerda'},
@@ -158,7 +176,7 @@ function wrap(t,f,z,w){const out=[];for(const p of clean(t).split('\n')){let l='
   while(wide(x,f,z)>w){let k=x.length;while(k>1&&wide(x.slice(0,k),f,z)>w)k--;if(l){out.push(l);l=''}out.push(x.slice(0,k));x=x.slice(k)}
   const n=l?l+' '+x:x;if(wide(n,f,z)>w){out.push(l);l=x}else l=n}out.push(l)}return out}
 const banner=k=>new Promise(ok=>{const u=URL.createObjectURL(new Blob([scene(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="744" ')],{type:'image/svg+xml'})),i=new Image(),t=setTimeout(()=>ok(null),4000);
- i.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=1190;c.height=340;c.getContext('2d').drawImage(i,0,-250,1190,744);ok(atob(c.toDataURL('image/jpeg',.88).split(',')[1]))}catch{ok(null)}URL.revokeObjectURL(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
+ i.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=1190;c.height=340;c.getContext('2d').drawImage(i,0,SC[k]?.box?-335:-250,1190,744);ok(atob(c.toDataURL('image/jpeg',.88).split(',')[1]))}catch{ok(null)}URL.revokeObjectURL(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
 async function pdf(d,who){
  const PW=595,PH=842,M=56,W=PW-M*2,pages=[[]],img=await banner(d.scene);let y=PH-M;
  const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' '),INK='#10302f',SOFT='#4b6664',ACT='#c23a26';
