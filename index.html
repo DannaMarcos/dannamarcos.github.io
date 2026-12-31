@@ -156,7 +156,7 @@ pt:{loc:'pt-BR',doc:'Devocionais diários',ask:'Em que idioma você deseja ler?'
   'Responda às perguntas','Dedique tempo para responder às perguntas e converse sobre as suas respostas com o Espírito Santo. Você pode escrever o que Ele trouxer ao seu coração e aquilo que estiver processando.',
   'Aproveite este tempo com o Pai','Receba este momento como um espaço de refrigério e conexão com Deus. Ele continua falando hoje; deseja conhecer você profundamente e também se dar a conhecer na sua vida.','✨ É hora de começar!']}};
 const pick=l=>{l=String(l||'').slice(0,2).toLowerCase();return Object.hasOwn(S,l)?l:''};
-let lang=pick(new URLSearchParams(location.search).get('lang'))||pick(store.get('dv-lang'))||pick(navigator.language)||'es',X=S[lang];
+let lang=pick(new URLSearchParams(location.search).get('lang'))||pick(store.get('dv-lang'))||'es',X=S[lang];
 /* Cada devocional trae sus traducciones en "tr"; si falta una, se muestra en español */
 const loc=d=>{const t=lang!=='es'&&d.tr?.[lang];return t?{...d,...t,base:d}:d};
 const setLang=l=>{lang=l;X=S[l];document.documentElement.lang=l;document.title=X.doc;$('logo').textContent=X.logo;$('backT').textContent=X.back;$('navM').textContent=X.nav;$('bar').setAttribute('aria-label',X.bar);$('vol').setAttribute('aria-label',X.vol);$('langQ').textContent=X.ask;document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l))};
