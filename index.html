@@ -171,7 +171,8 @@ const SC={
  atardecer:{n:'Atardecer',s:['#c8455a','#ffb36b'],sun:[300,265,74,'#ffe9a8'],h:['#c5605b','#87434f','#4d3042','#2b2233']},
  noche:{n:'Noche',s:['#0d2436','#3d7080'],sun:[590,110,34,'#f3f6e6'],h:['#2f5d6b','#214a55','#173842','#0d282f'],stars:1},
  lluvia:{n:'Lluvia',s:['#6d8b95','#cfdcda'],h:['#9db3b2','#6b8c8b','#3f6866','#1d4746'],rain:1},
- suenos:{n:'Sueños',s:['#274a78','#ffc9a3'],sun:[655,238,46,'#fff0c9'],h:['#b98fa0','#6d7299','#3f5c86','#17324f'],box:1}};
+ suenos:{n:'Sueños',s:['#274a78','#ffc9a3'],sun:[655,238,46,'#fff0c9'],h:['#b98fa0','#6d7299','#3f5c86','#17324f'],box:1},
+ trono:{n:'Trono',s:['#3a2a5e','#ffbf86'],sun:[400,215,78,'#ffeec2'],h:['#a5718a','#6b4f7d','#46406f','#231f47'],throne:1}};
 /* Un cofre olvidado que se abre: los sueños salen como estrellas */
 const star=(x,y,r,o=1)=>`<path d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}z" fill="#fff6d2" opacity="${o}"/>`;
 const chest=g=>`<defs><linearGradient id="${g}b" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff0c0" stop-opacity=".55"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></linearGradient></defs><path class="beam" d="M344 372L270 110H570L456 372z" fill="url(#${g}b)"/>
@@ -179,6 +180,16 @@ const chest=g=>`<defs><linearGradient id="${g}b" x1="0" y1="1" x2="0" y2="0"><st
 <ellipse class="beam" cx="400" cy="368" rx="60" ry="12" fill="#fff3c4"/><g class="shut" opacity="0"><path d="M332 372V352Q332 326 362 326H438Q468 326 468 352V372z" fill="#c67d4f"/><path d="M360 326h12v46h-12zM428 326h12v46h-12z" fill="#e9b765"/></g>
 <path d="M334 368H466V432Q466 440 458 440H342Q334 440 334 432z" fill="#b56a42"/><path d="M334 368H466V382H334z" fill="#d08a58"/><path d="M360 368h12v72h-12zM428 368h12v72h-12z" fill="#e9b765"/><rect x="388" y="374" width="24" height="26" rx="4" fill="#e9b765"/><circle cx="400" cy="385" r="4" fill="#5e3322"/>
 ${[[398,340,20],[372,300,14],[430,288,24],[392,250,18],[452,232,15],[415,205,13],[478,190,22],[528,212,12],[442,158,11],[560,160,17],[350,212,10,.8],[596,176,11,.85],[640,130,14,.8],[312,150,10,.7],[500,120,13,.8],[96,96,8,.6],[180,60,10,.6],[710,80,9,.6]].map((a,i)=>`<g class="fly" style="--x:${400-a[0]}px;--y:${365-a[1]}px;--d:${(1.5+i*.16).toFixed(2)}s"><g class="tw" style="--t:${(1.7+i*37%17/10).toFixed(1)}s;--e:${(3.2+i*.16+i%5*.3).toFixed(2)}s">${star(...a)}</g></g>`).join('')}`;
+/* El trono del corazon: la corona baja con la luz; a los lados, los idolos caidos */
+const throne=g=>`<defs><linearGradient id="${g}t" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff0c0" stop-opacity=".6"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></linearGradient></defs>
+<g fill="#5a4a83"><path d="M250 462h300v14H250z"/><path d="M276 446h248v16H276z" fill="#7462a0"/><path d="M302 430h196v16H302z" fill="#8f7cba"/></g>
+<path d="M350 430V312Q350 270 400 262Q450 270 450 312V430z" fill="#e9b765"/><path d="M362 422V316Q362 282 400 275Q438 282 438 316V422z" fill="#a8324a"/>
+<path d="M400 346C376 330 370 318 376 308c6-9 19-8 24 3 5-11 18-12 24-3 6 10 0 22-24 38z" fill="#ffe3a6"/>
+<path d="M340 384h120v14H340z" fill="#c9444f"/><path d="M340 398h120v32H340z" fill="#d79f4e"/><path d="M330 362h20v68h-20zM450 362h20v68h-20z" fill="#e9b765"/><circle cx="340" cy="360" r="12" fill="#f5cd82"/><circle cx="460" cy="360" r="12" fill="#f5cd82"/>
+<path class="beam" d="M372 262L300 60H500L428 262L462 430H338z" fill="url(#${g}t)"/>
+<g fill="#8b86a8"><g transform="translate(212 452) rotate(-78)"><path d="M-11 0h22l-3-40h-16z"/><circle cx="0" cy="-51" r="10"/></g><path d="M150 456l12-14 14 8 4 8z"/><path d="M578 458l8-16 16 4 6 12z"/><g transform="translate(606 456) rotate(70)"><path d="M-10 0h20l-3-34H-7z"/><path d="M-8-44l8-10 9 9-6 10h-9z"/></g></g>
+<g class="fly" style="--x:0px;--y:-190px;--d:1.7s"><path d="M366 256L360 218l22 16 18-27 18 27 22-16-6 38z" fill="#ffd875"/><path d="M366 256h68v9h-68z" fill="#f0b94f"/><g fill="#fff6d2"><circle cx="360" cy="216" r="5"/><circle cx="400" cy="205" r="6"/><circle cx="440" cy="216" r="5"/></g><circle cx="400" cy="243" r="5" fill="#a8324a"/></g>
+${[[300,180,13],[505,170,14],[262,250,10],[540,248,11],[330,110,9],[470,98,10],[205,150,8,.7],[600,140,9,.7]].map((a,i)=>`<g class="fly" style="--x:${400-a[0]}px;--y:${240-a[1]}px;--d:${(2.6+i*.14).toFixed(2)}s"><g class="tw" style="--t:${(1.8+i*37%15/10).toFixed(1)}s;--e:${(4.4+i*.2).toFixed(1)}s">${star(...a)}</g></g>`).join('')}`;
 let gid=0;
 const scene=k=>{const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
  if(c.stars)for(let i=0;i<46;i++)x+=`<circle cx="${(i*173)%800}" cy="${(i*97)%250}" r="${1+i%3*.6}" fill="#fff" opacity="${.45+i%4*.15}"/>`;
@@ -188,6 +199,7 @@ const scene=k=>{const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
  :`<path fill="${c.h[2]}" d="M0 385C130 330 250 345 370 380S640 400 800 345V500H0z"/><path fill="#fff" opacity=".13" d="M0 385C130 330 250 345 370 380 300 372 160 360 0 400z"/>`;
  x+=`<path fill="${c.h[3]}" d="M0 430C160 385 300 440 440 432S680 390 800 425V500H0z"/><g fill="${c.h[3]}"><path d="M640 425c-26-8-30-44-8-62 6-18 30-18 36 0 22 18 18 54-8 62v14h-20z"/><path d="M704 424c-16-5-19-28-5-40 4-12 20-12 24 0 14 12 11 35-5 40v10h-14z"/></g>`;
  if(c.box)x+=chest(g);
+ if(c.throne)x+=throne(g);
  if(c.rain)for(let i=0;i<60;i++){const a=(i*137)%800,b=(i*83)%380;x+=`<path d="M${a} ${b}l-6 22" stroke="#fff" stroke-width="2" opacity=".4"/>`}
  return `<svg class="sc" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${c.s[0]}"/><stop offset=".7" stop-color="${c.s[1]}"/></linearGradient></defs><rect width="800" height="500" fill="url(#${g})"/>${x}</svg>`};
 const dark=k=>(SC[k]||SC.amanecer).h[3];
@@ -245,7 +257,7 @@ function wrap(t,f,z,w){const out=[];for(const p of clean(t).split('\n')){let l='
   while(wide(x,f,z)>w){let k=x.length;while(k>1&&wide(x.slice(0,k),f,z)>w)k--;if(l){out.push(l);l=''}out.push(x.slice(0,k));x=x.slice(k)}
   const n=l?l+' '+x:x;if(wide(n,f,z)>w){out.push(l);l=x}else l=n}out.push(l)}return out}
 const banner=k=>new Promise(ok=>{const u=URL.createObjectURL(new Blob([scene(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="744" ')],{type:'image/svg+xml'})),i=new Image(),t=setTimeout(()=>ok(null),4000);
- i.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=1190;c.height=340;c.getContext('2d').drawImage(i,0,SC[k]?.box?-335:-250,1190,744);ok(atob(c.toDataURL('image/jpeg',.88).split(',')[1]))}catch{ok(null)}URL.revokeObjectURL(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
+ i.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=1190;c.height=340;c.getContext('2d').drawImage(i,0,SC[k]?.box?-335:SC[k]?.throne?-300:-250,1190,744);ok(atob(c.toDataURL('image/jpeg',.88).split(',')[1]))}catch{ok(null)}URL.revokeObjectURL(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
 async function pdf(d,who){
  const PW=595,PH=842,M=56,W=PW-M*2,pages=[[]],img=await banner(d.scene);let y=PH-M;
  const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' '),INK='#10302f',SOFT='#4b6664',ACT='#c23a26';
