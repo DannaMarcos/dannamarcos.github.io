@@ -74,6 +74,8 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}#back{margin-right:a
 .hero .sky{height:clamp(270px,52vw,560px)}.veil .sky{height:clamp(400px,46vw,480px)}.locked .sky canvas{opacity:.75}
 .mbob,.mleg,.marm{transform-origin:0 0}.mleg{transform-origin:0 -26px}.marm{transform-origin:2px -62px}
 .hero .mleg{animation:mleg .9s ease-in-out infinite alternate}.hero .mleg2{animation-name:mleg2}.hero .mbob{animation:mbob .45s ease-in-out infinite alternate}.hero .marm{animation:marm .9s ease-in-out infinite alternate}
+.karm{transform-origin:0 -50px}.hero .karm{animation:karm 3.6s ease-in-out infinite alternate}.hero .lbeam{animation:lbeam 3.2s ease-in-out infinite alternate}.locked .lbeam{animation:none!important;opacity:.25}
+@keyframes karm{from{transform:rotate(3deg)}to{transform:rotate(-7deg)}}@keyframes lbeam{from{opacity:.6}to{opacity:1}}
 @keyframes mleg{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}@keyframes mleg2{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}@keyframes mbob{from{transform:translateY(0px)}to{transform:translateY(-1.500px)}}@keyframes marm{from{transform:rotate(-14deg)}to{transform:rotate(20deg)}}
 /* fin aurora */
 .list{padding-block:40px;display:grid;gap:22px}
@@ -198,7 +200,8 @@ const SC={
  lluvia:{n:'Lluvia',s:['#6d8b95','#cfdcda'],h:['#9db3b2','#6b8c8b','#3f6866','#1d4746'],rain:1},
  suenos:{n:'Sueños',s:['#274a78','#ffc9a3'],sun:[655,238,46,'#fff0c9'],h:['#b98fa0','#6d7299','#3f5c86','#17324f'],box:1},
  trono:{n:'Trono',s:['#3a2a5e','#ffbf86'],sun:[400,215,78,'#ffeec2'],h:['#a5718a','#6b4f7d','#46406f','#231f47'],throne:1},
- aurora:{n:'Aurora',s:['#050b1f','#1b4163'],h:['','','','#0a1a2c'],aurora:1}};
+ aurora:{n:'Aurora',s:['#050b1f','#1b4163'],h:['','','','#0a1a2c'],aurora:1},
+ carta:{n:'La carta',s:['#050b1f','#1b4163'],h:['','','','#0a1a2c'],aurora:2}};
 /* Un cofre olvidado que se abre: los sueños salen como estrellas */
 const star=(x,y,r,o=1)=>`<path d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}z" fill="#fff6d2" opacity="${o}"/>`;
 const chest=g=>`<defs><linearGradient id="${g}b" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#fff0c0" stop-opacity=".55"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></linearGradient></defs><path class="beam" d="M344 372L270 110H570L456 372z" fill="url(#${g}b)"/>
@@ -233,16 +236,25 @@ ${[[300,120,12],[505,112,13],[258,210,9],[545,205,10],[205,130,8,.7],[600,120,9,
 const SVGA=(x,c='')=>`<svg ${c} viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${x}</svg>`;
 const auroraSky=g=>{let x=`<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#040919"/><stop offset=".5" stop-color="#0c2140"/><stop offset=".8" stop-color="#1d4a66"/></linearGradient></defs><rect width="800" height="500" fill="url(#${g})"/>`;
  for(let i=0;i<120;i++){const a=(i*173.3+i*i*7)%800,b=(i*61.7+i*i*3)%330;x+=`<circle cx="${a.toFixed(0)}" cy="${b.toFixed(0)}" r="${(.6+i%5*.28).toFixed(2)}" fill="#fff" opacity="${(.35+i%4*.18).toFixed(2)}"/>`}return x};
-const auroraLand=g=>`<defs><radialGradient id="${g}l"><stop stop-color="#8dffc8" stop-opacity=".6"/><stop offset=".55" stop-color="#55e0b4" stop-opacity=".2"/><stop offset="1" stop-color="#55e0b4" stop-opacity="0"/></radialGradient><linearGradient id="${g}n" x2="0" y2="1"><stop stop-color="#1f5363"/><stop offset="1" stop-color="#123347"/></linearGradient></defs>
+const walking=`<g transform="translate(400 464) scale(1.3)"><g class="mbob"><g class="mleg"><path d="M-5-26H1L2-4 9-3V0H-5z" fill="#a8714f"/></g><g class="mleg mleg2"><path d="M-2-26H4L5-4 12-3V0H-2z" fill="#8d5f44"/></g>
+ <path d="M-9-66Q-13-40-17-16 0-10 17-16 12-42 9-66z" fill="#eafff6"/><path d="M0-66Q8-42 9-13 13-14 17-16 12-42 9-66z" fill="#b9dfe0"/><path d="M-9-66Q0-72 9-66L10-52Q0-48-10-52z" fill="#eafff6"/><path d="M-10.500-50Q0-46 10.500-50V-46Q0-42-10.500-46z" fill="#b79df0"/>
+ <g class="marm"><path d="M-2-64Q3-66 5-62L13-44 9-41-1-56z" fill="#d3efec"/><circle cx="11.500" cy="-41" r="3" fill="#a8714f"/></g>
+ <path d="M-3-72H3V-65H-3z" fill="#a8714f"/><path d="M-9-82Q-10-94 0-94T9-82Q8-90 0-90L-2-72Q-8-60-15-58-10-68-9-82z" fill="#2c1a14"/><path d="M-5-84Q-5-91 2-91T9-83Q9-75 3-73-4-74-5-84z" fill="#c08a66"/><path d="M-9-84Q-9-96 1-95 9-94 9-85 4-91-3-88-4-78-7-72-10-76-9-84z" fill="#2c1a14"/></g></g>`;
+/* Como Ezequias: de rodillas, con la carta extendida delante del Señor, y la luz bajando sobre ella */
+const kneel=g=>`<defs><linearGradient id="${g}b" x2="0" y2="1"><stop stop-color="#fff8dc" stop-opacity="0"/><stop offset=".25" stop-color="#fff8dc" stop-opacity=".3"/><stop offset="1" stop-color="#fff3c4" stop-opacity=".62"/></linearGradient><radialGradient id="${g}c"><stop stop-color="#fff6d0" stop-opacity=".95"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></radialGradient></defs>
+<g class="lbeam" opacity=".9">${[0,7,14,21,28].map(i=>`<path d="M${438+i*.7} 0H${482-i*.7}L${566-i*1.5} 470H${356+i*1.5}z" fill="url(#${g}b)" opacity=".24"/>`).join("")}</g><ellipse class="lbeam" cx="461" cy="466" rx="104" ry="20" fill="url(#${g}c)"/>
+<g transform="translate(372 470) scale(1.45)"><path d="M-30-5Q-33 0-27 0H-14L-12-7z" fill="#8d5f44"/>
+<path d="M-26 0Q-29-9-20-15L-11-28Q-12-46-7-55L8-53Q12-38 10-27 20-16 20 0z" fill="#eafff6"/><path d="M-26 0Q-29-9-20-15L-15-21Q-8-12 4-12 14-11 20 0z" fill="#c4e6e4"/><path d="M-10.500-31Q0-27 10-30V-26Q0-22-12-27z" fill="#b79df0"/>
+<path d="M-3-60H4V-52H-3z" fill="#a8714f"/><g transform="translate(2 11) rotate(-7 0 -72)"><path d="M-9-82Q-10-94 0-94T9-82Q8-90 0-90L-2-72Q-8-58-15-54-11-68-9-82z" fill="#2c1a14"/><path d="M-5-84Q-5-91 2-91T9-83Q9-75 3-73-4-74-5-84z" fill="#c08a66"/><path d="M-9-84Q-9-96 1-95 9-94 9-85 4-91-3-88-4-78-7-72-10-74-9-84z" fill="#2c1a14"/></g>
+<g class="karm"><path d="M-3-52Q2-55 6-51L16-41 29-49 31-45 17-34Q14-32 11-34L-2-45z" fill="#d3efec"/><path d="M28-50L36-57Q39-58 38-55L32-45z" fill="#c08a66"/></g>
+<g><path d="M40 1H78L87-8H49z" fill="#fff6dc"/><path d="M37 2Q35-1 40-2L50-11Q54-11 52-8L43 2z" fill="#e6c98c"/><path d="M76 2Q74-1 79-2L88-11Q92-11 90-8L82 2z" fill="#e6c98c"/><path d="M53-6H80M50-3.500H76M47-1H66" stroke="#9a7a48" stroke-width="1" fill="none"/></g></g>`;
+const auroraLand=(g,k)=>`<defs><radialGradient id="${g}l"><stop stop-color="#8dffc8" stop-opacity=".6"/><stop offset=".55" stop-color="#55e0b4" stop-opacity=".2"/><stop offset="1" stop-color="#55e0b4" stop-opacity="0"/></radialGradient><linearGradient id="${g}n" x2="0" y2="1"><stop stop-color="#1f5363"/><stop offset="1" stop-color="#123347"/></linearGradient></defs>
  <path d="M0 372L70 338 118 362 190 312 246 352 300 330 356 366 430 344 492 364 560 318 622 358 690 326 742 356 800 334V500H0z" fill="url(#${g}n)"/><path d="M190 312l20 30-12-4-10 8-8-7-14 5zM560 318l20 28-11-3-9 7-9-8-15 6zM690 326l17 25-10-3-8 7-8-7-13 5z" fill="#9fe9d2" opacity=".5"/>
  <path d="M0 402C140 374 280 398 420 394S680 376 800 396V500H0z" fill="#10293b"/>
  <g fill="#071421"><path d="M58 424l17-58 17 58zM62 400l13-44 13 44zM96 426l12-42 12 42zM22 430l14-48 14 48zM664 424l16-54 16 54zM668 402l12-42 12 42zM706 428l20-68 20 68zM711 400l15-50 15 50zM752 430l13-44 13 44z"/></g>
  <path d="M0 430C160 398 300 432 440 426S680 398 800 424V500H0z" fill="#0a1a2c"/><ellipse cx="400" cy="450" rx="250" ry="44" fill="url(#${g}l)"/>
  <path d="M150 500C262 462 330 470 400 461S570 446 700 458" fill="none" stroke="#a8f5d9" stroke-opacity=".28" stroke-width="10" stroke-linecap="round"/>
- <g transform="translate(400 464) scale(1.3)"><g class="mbob"><g class="mleg"><path d="M-5-26H1L2-4 9-3V0H-5z" fill="#a8714f"/></g><g class="mleg mleg2"><path d="M-2-26H4L5-4 12-3V0H-2z" fill="#8d5f44"/></g>
- <path d="M-9-66Q-13-40-17-16 0-10 17-16 12-42 9-66z" fill="#eafff6"/><path d="M0-66Q8-42 9-13 13-14 17-16 12-42 9-66z" fill="#b9dfe0"/><path d="M-9-66Q0-72 9-66L10-52Q0-48-10-52z" fill="#eafff6"/><path d="M-10.500-50Q0-46 10.500-50V-46Q0-42-10.500-46z" fill="#b79df0"/>
- <g class="marm"><path d="M-2-64Q3-66 5-62L13-44 9-41-1-56z" fill="#d3efec"/><circle cx="11.500" cy="-41" r="3" fill="#a8714f"/></g>
- <path d="M-3-72H3V-65H-3z" fill="#a8714f"/><path d="M-9-82Q-10-94 0-94T9-82Q8-90 0-90L-2-72Q-8-60-15-58-10-68-9-82z" fill="#2c1a14"/><path d="M-5-84Q-5-91 2-91T9-83Q9-75 3-73-4-74-5-84z" fill="#c08a66"/><path d="M-9-84Q-9-96 1-95 9-94 9-85 4-91-3-88-4-78-7-72-10-76-9-84z" fill="#2c1a14"/></g></g>`;
+ ${SC[k]?.aurora===2?kneel(g):walking}`;
 const ray=(()=>{const m={};return k=>{if(m[k])return m[k];const c=document.createElement('canvas');c.width=2;c.height=160;const x=c.getContext('2d'),q=x.createLinearGradient(0,160,0,0);
  [[[0,'rgba(120,255,190,0)'],[.05,'rgba(150,255,200,.95)'],[.2,'rgba(60,240,160,.8)'],[.45,'rgba(40,205,175,.42)'],[.7,'rgba(125,95,235,.3)'],[1,'rgba(190,80,220,0)']],
   [[0,'rgba(90,255,220,0)'],[.07,'rgba(110,250,215,.8)'],[.28,'rgba(50,190,215,.6)'],[.55,'rgba(120,100,245,.5)'],[.8,'rgba(225,90,205,.34)'],[1,'rgba(240,90,170,0)']]][k].forEach(([o,v])=>q.addColorStop(o,v));x.fillStyle=q;x.fillRect(0,0,2,160);return m[k]=c}})();
@@ -259,9 +271,9 @@ const skies=()=>{const still=matchMedia('(prefers-reduced-motion:reduce)').match
  document.querySelectorAll('canvas.aur').forEach(c=>{aurora(c.getContext('2d'),+c.dataset.t||7);if(!still&&c.closest('.hero'))live.push(c)});
  if(!live.length)return;let last=0;
  const step=n=>{if(!live.some(c=>c.isConnected))return;skyRun=requestAnimationFrame(step);if(n-last<32)return;last=n;for(const c of live){const q=c.getBoundingClientRect();if(q.bottom>0&&q.top<innerHeight)aurora(c.getContext('2d'),7+n/1000)}};skyRun=requestAnimationFrame(step)};
-const skyScene=()=>{const g='g'+(++gid);return`<div class="sc sky">${SVGA(auroraSky(g))}<canvas class="aur" width="400" height="250" aria-hidden="true"></canvas>${SVGA(auroraLand(g))}</div>`};
+const skyScene=k=>{const g='g'+(++gid);return`<div class="sc sky">${SVGA(auroraSky(g))}<canvas class="aur" width="400" height="250" aria-hidden="true"></canvas>${SVGA(auroraLand(g,k))}</div>`};
 let gid=0;
-const scene=k=>{if(SC[k]?.aurora)return skyScene();const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
+const scene=k=>{if(SC[k]?.aurora)return skyScene(k);const c=SC[k]||SC.amanecer,g='g'+(++gid);let x='';
  if(c.stars)for(let i=0;i<46;i++)x+=`<circle cx="${(i*173)%800}" cy="${(i*97)%250}" r="${1+i%3*.6}" fill="#fff" opacity="${.45+i%4*.15}"/>`;
  if(c.sun){const[a,b,r,f]=c.sun;x+=`<circle cx="${a}" cy="${b}" r="${r*2.1}" fill="${f}" opacity=".16"/><circle cx="${a}" cy="${b}" r="${r*1.5}" fill="${f}" opacity=".25"/><circle cx="${a}" cy="${b}" r="${r}" fill="${f}"/>`}
  x+=`<path fill="${c.h[0]}" d="M0 290C70 250 110 190 170 205S270 285 340 270 450 190 520 215 640 290 700 262 770 230 800 240V500H0z"/><path fill="${c.h[1]}" d="M0 330C110 270 190 300 290 325S500 345 590 300 740 285 800 310V500H0z"/>`;
@@ -328,9 +340,9 @@ const wide=(s,f,z)=>{let n=0;for(let i=0;i<s.length;i++)n+=FW[f][s.charCodeAt(i)
 function wrap(t,f,z,w){const out=[];for(const p of clean(t).split('\n')){let l='';for(let x of enc(p).split(/ +/)){
   while(wide(x,f,z)>w){let k=x.length;while(k>1&&wide(x.slice(0,k),f,z)>w)k--;if(l){out.push(l);l=''}out.push(x.slice(0,k));x=x.slice(k)}
   const n=l?l+' '+x:x;if(wide(n,f,z)>w){out.push(l);l=x}else l=n}out.push(l)}return out}
-const bannerSky=async()=>{try{const g='g'+(++gid),load=x=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([SVGA(x,'xmlns="http://www.w3.org/2000/svg" width="1190" height="744"')],{type:'image/svg+xml'})),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),[a,b]=await Promise.all([load(auroraSky(g)),load(auroraLand(g))]);
- const l=document.createElement('canvas');l.width=400;l.height=250;aurora(l.getContext('2d'),7);const c=document.createElement('canvas');c.width=1190;c.height=340;const x=c.getContext('2d');for(const i of[a,l,b])x.drawImage(i,0,-300,1190,744);return atob(c.toDataURL('image/jpeg',.88).split(',')[1])}catch{return null}};
-const banner=k=>SC[k]?.aurora?bannerSky():new Promise(ok=>{const u=URL.createObjectURL(new Blob([scene(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="744" ')],{type:'image/svg+xml'})),i=new Image(),t=setTimeout(()=>ok(null),4000);
+const bannerSky=async k=>{try{const g='g'+(++gid),load=x=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([SVGA(x,'xmlns="http://www.w3.org/2000/svg" width="1190" height="744"')],{type:'image/svg+xml'})),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),[a,b]=await Promise.all([load(auroraSky(g)),load(auroraLand(g,k))]);
+ const l=document.createElement('canvas');l.width=400;l.height=250;aurora(l.getContext('2d'),7);const c=document.createElement('canvas');c.width=1190;c.height=340;const x=c.getContext('2d');for(const i of[a,l,b])x.drawImage(i,0,SC[k].aurora===2?-374:-300,1190,744);return atob(c.toDataURL('image/jpeg',.88).split(',')[1])}catch{return null}};
+const banner=k=>SC[k]?.aurora?bannerSky(k):new Promise(ok=>{const u=URL.createObjectURL(new Blob([scene(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="744" ')],{type:'image/svg+xml'})),i=new Image(),t=setTimeout(()=>ok(null),4000);
  i.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=1190;c.height=340;c.getContext('2d').drawImage(i,0,SC[k]?.box?-335:SC[k]?.throne?-325:-250,1190,744);ok(atob(c.toDataURL('image/jpeg',.88).split(',')[1]))}catch{ok(null)}URL.revokeObjectURL(u)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=u});
 async function pdf(d,who){
  const PW=595,PH=842,M=56,W=PW-M*2,pages=[[]],img=await banner(d.scene);let y=PH-M;
@@ -340,7 +352,7 @@ async function pdf(d,who){
   for(const l of L){room(lh);y-=lh;if(l)out(`BT /F${f} ${z} Tf ${rgb(o.c||INK)} rg ${x} ${(y+lh*.28).toFixed(1)} Td (${l.replace(/[\\()]/g,'\\$&')}) Tj ET`)}};
  if(img){out(`q ${PW} 0 0 170 0 ${PH-170} cm /I Do Q`);y=PH-170-20}
  text([fdate(d.date),clean(d.author)].filter(Boolean).join(' · '),0,10.5,{c:SOFT});
- text(d.title,2,27,{lh:1.2,top:4});
+ text(d.title.replace(/ (\d+)$/,'\u00a0$1'),2,27,{lh:1.2,top:4});
  const v=verses(d.verse);if(d.ref)text(d.ref,1,11.5,{c:ACT,top:4});
  v.forEach((x,i)=>{if(x.t)text(x.t,2,13.5,{top:i?14:16});if(x.c)text(x.c,1,10.5,{c:ACT,top:3})});
  const head=t=>text(t,2,19,{lh:1.3,top:24,keep:50});
@@ -415,7 +427,7 @@ function cards(){const c=$('cards');if(!c)return;const n=s=>String(s||'').normal
 function reader(d){const l=all(),i=l.indexOf(d),a=l[i+1],b=l[i-1],v=verses(d.verse),q=qsOf(d),k=keysOf(d),an=ansOf(d);
  return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p></div></section>
  ${seen(d.id)?player(d):''}${seen(d.id)?'':`<article class="in read intro">${INTRO()}<div class="start"><p class="cue">${X.cue}<svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M4 19l11 11 11-11"/></svg></p>${song(mus(d))?`<button class="go" data-begin="${esc(d.id)}" data-play="${esc(mus(d))}">${X.withM}</button><button data-begin="${esc(d.id)}">${X.noM}</button>`:`<button class="go" data-begin="${esc(d.id)}">${X.startR}</button>`}</div></article>`}
- <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">${X.seeIntro}</button></div>${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}<div class="txt">${linked(d)}</div>
+ <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">${X.seeIntro}</button></div>${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}${(o=>o?`<p class="s"><a href="#d-${esc(o.id)}">${esc(o.title)}</a></p>`:"")(all().find(x=>x.id===d.before))}<div class="txt">${linked(d)}</div>
  ${d.prayer?`<section class="pray"><h2>${X.prayer}</h2><div class="txt">${esc(clean(d.prayer).trim())}</div></section>`:''}
  ${signature()}
  ${q.length?`<section id="qs" data-id="${esc(d.id)}"><h2>${X.qsH}</h2>${q.map((t,i)=>`<label for="a-${i}">${i+1}. ${esc(t)}<textarea id="a-${i}" data-q="${esc(k[i])}" rows="4" maxlength="6000" placeholder="${X.write}">${esc(an[k[i]])}</textarea></label>`).join('')}<label for="who">${X.who}<input id="who" maxlength="80" value="${esc(reader1())}"></label><p class="s">${X.priv}</p></section>`:''}
