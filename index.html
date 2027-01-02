@@ -459,13 +459,21 @@ const voice=()=>{const L=lang,pref={es:['es-MX','es-US','es-419','es-CO','es-ES'
  return synth.getVoices().filter(v=>v.lang.slice(0,2).toLowerCase()===L).sort((a,b)=>pts(b)-pts(a))[0]};
 const awake=async on=>{try{if(on)lock||=await navigator.wakeLock?.request('screen');else{const l=lock;lock=null;await l?.release()}}catch{lock=null}};
 const showRead=m=>{const b=$('rdgo');if(!b)return;const on=rd.on,mid=rd.i>0&&rd.i<rd.q.length;b.textContent=on?X.rd.pause:mid?X.rd.more:X.rd.go;$('rdx').hidden=!(on||mid);$('rdm').textContent=m||(on||mid?X.rd.of(rd.i+1,rd.q.length):'')};
-const hush=m=>{rd.run++;rd.on=false;synth?.cancel();awake(false);showRead(m)};
-function speak(){const k=++rd.run;synth.cancel();rd.on=true;awake(true);const all_=synth.getVoices(),v=voice();
- if(all_.length&&!v)return hush(X.rd.none);
+/* Ordenar "parar" justo antes de hablar deja muda la voz en varios celulares: solo se para si está hablando */
+const shut=()=>{if(synth&&(synth.speaking||synth.pending)){synth.cancel();return true}return false};
+const hush=m=>{rd.run++;rd.on=false;clearTimeout(rd.t);shut();awake(false);showRead(m)};
+function speak(){const k=++rd.run;clearTimeout(rd.t);const busy=shut();rd.on=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ const list=synth.getVoices(),v=voice();if(list.length&&!v)return hush(X.rd.none);
+ let plain_=false,tries=0;
  const next=()=>{if(k!==rd.run)return;if(rd.i>=rd.q.length){rd.i=0;return hush(X.rd.end)}
-  showRead();const u=new SpeechSynthesisUtterance(rd.q[rd.i]);rd.u=u;u.lang=v?.lang||X.loc;if(v)u.voice=v;u.rate=.95;
-  u.onend=()=>{if(k===rd.run){rd.i++;next()}};u.onerror=e=>{if(k!==rd.run)return;hush(e.error==='language-unavailable'||e.error==='voice-unavailable'||e.error==='synthesis-unavailable'?X.rd.none:X.rd.err)};synth.speak(u)};
- next()}
+  let live=false;const u=new SpeechSynthesisUtterance(rd.q[rd.i]);rd.u=u;u.lang=v?.lang?.replace('_','-')||X.loc;if(v&&!plain_)u.voice=v;u.rate=.95;u.volume=1;
+  showRead(X.rd.of(rd.i+1,rd.q.length)+(PRE?' · '+(plain_||!v?'voz del sistema':v.name)+(tries?' · intento '+(tries+1):''):''));
+  const again=why=>{if(k!==rd.run)return;clearTimeout(rd.t);u.onend=u.onerror=u.onstart=null;if(++tries>2)return hush(X.rd.err+(PRE?' ('+why+', '+list.length+' voces)':''));plain_=true;shut();rd.t=setTimeout(next,250)};
+  u.onstart=()=>{live=true;clearTimeout(rd.t)};
+  u.onend=()=>{if(k!==rd.run)return;clearTimeout(rd.t);if(!live&&performance.now()-t0<60)return again('sin sonido');tries=0;rd.i++;next()};
+  u.onerror=e=>{if(k===rd.run)again(e.error||'error')};
+  const t0=performance.now();synth.resume?.();synth.speak(u);rd.t=setTimeout(()=>{if(!live)again('no arrancó')},4000)};
+ if(busy)rd.t=setTimeout(next,250);else next();awake(true)}
 const readBtn=(a,d)=>{if(rd.id!==d.id||rd.lang!==lang||!rd.q.length){rd.run++;rd={...rd,id:d.id,lang,q:script(d),i:0,on:false}}
  if(a==='go'&&rd.on)return hush();if(a==='back')rd.i=Math.max(0,rd.i-1);if(a==='again')rd.i=0;
  if(st==='on'||st==='load')pause();speak()};
