@@ -76,7 +76,6 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}#back{margin-right:a
 .hero .mleg{animation:mleg .9s ease-in-out infinite alternate}.hero .mleg2{animation-name:mleg2}.hero .mbob{animation:mbob .45s ease-in-out infinite alternate}.hero .marm{animation:marm .9s ease-in-out infinite alternate}
 @keyframes mleg{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}@keyframes mleg2{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}@keyframes mbob{from{transform:translateY(0px)}to{transform:translateY(-1.500px)}}@keyframes marm{from{transform:rotate(-14deg)}to{transform:rotate(20deg)}}
 /* fin aurora */
-.rd{background:var(--mist);border-radius:14px;padding:20px;display:grid;gap:12px}.rd [hidden]{display:none}
 .list{padding-block:40px;display:grid;gap:22px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:30px 24px}
 .cards a{text-decoration:none;display:grid;gap:6px;align-content:start}
@@ -132,7 +131,7 @@ const fdate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(
 
 /* ---------- Idiomas: todos los textos de la página ---------- */
 const S={
-es:{loc:'es',rd:{h:'¿Quieres que te lo lea?',p:'Una voz digital de tu dispositivo te lee los versículos, la reflexión, la oración y las preguntas.',go:'Escuchar el devocional',pause:'Pausar',more:'Seguir escuchando',back:'Repetir la frase',again:'Empezar de nuevo',end:'Terminó la lectura.',none:'Este dispositivo no tiene una voz en español. Puedes agregarla en los ajustes de tu celular, en la parte de voz o lectura.',err:'La voz se detuvo. Toca para seguir escuchando.',of:(i,n)=>`Frase ${i} de ${n}`,v:'versículo',to:'al',cor:['Primera','Segunda'],lead:['Oración.','Preguntas para reflexionar.']},doc:'Devocionales diarios',ask:'¿En qué idioma deseas leer?',logo:'Devocionales',back:'Página principal',nav:'Música',bar:'Reproductor',vol:'Volumen',
+es:{loc:'es',doc:'Devocionales diarios',ask:'¿En qué idioma deseas leer?',logo:'Devocionales',back:'Página principal',nav:'Música',bar:'Reproductor',vol:'Volumen',
  hms:['horas','minutos','segundos'],opensIn:'Este devocional se desbloquea en',timer:'Tiempo que falta para que se abra el devocional',midnight:'Se abre a las 12 de la noche',next:'Próximo devocional',mean:'Mientras tanto, haz el de hoy:',doToday:'Hacer el devocional de hoy',
  on:'en',listen:'Escuchar',pauseB:'Pausar',songOn:'Canción en',songH:'La canción de hoy',songA:'No te olvides de escuchar',songB:'la canción que escogí para este día',songC:'Puedes ponerla antes de leer; la música de fondo se pausará sola.',
  prayer:'Oración',qs:'Preguntas',love:'Con amor,',reflection:'Reflexión',mine:'Mis respuestas',none:'Sin respuesta',of:'de',
@@ -149,7 +148,7 @@ es:{loc:'es',rd:{h:'¿Quieres que te lo lea?',p:'Una voz digital de tu dispositi
   'Lee los versículos con calma','Te recomiendo leer cada pasaje bíblico unas tres veces. Detente a reflexionar y permite que el Espíritu Santo te muestre lo que desea hablarte antes de leer el devocional.',
   'Responde las preguntas','Dedica tiempo a responder las preguntas y conversa sobre tus respuestas con el Espíritu Santo. Puedes escribir lo que Él traiga a tu corazón y aquello que estés procesando.',
   'Disfruta este tiempo con el Padre','Recibe este momento como un espacio de frescura y conexión con Dios. Él sigue hablando hoy; desea conocerte profundamente y también darse a conocer a tu vida.','✨ ¡Es tiempo de comenzar!']},
-en:{loc:'en-US',rd:{h:'Would you like it read to you?',p:'A digital voice on your device reads the verses, the reflection, the prayer and the questions.',go:'Listen to the devotional',pause:'Pause',more:'Keep listening',back:'Repeat the sentence',again:'Start over',end:'The reading has ended.',none:'This device doesn’t have an English voice. You can add one in your phone’s speech or reading settings.',err:'The voice stopped. Tap to keep listening.',of:(i,n)=>`Sentence ${i} of ${n}`,v:'verse',to:'to',cor:['First','Second'],lead:['Prayer.','Questions for reflection.']},doc:'Daily devotionals',ask:'What language would you like to read in?',logo:'Devotionals',back:'Home page',nav:'Music',bar:'Player',vol:'Volume',
+en:{loc:'en-US',doc:'Daily devotionals',ask:'What language would you like to read in?',logo:'Devotionals',back:'Home page',nav:'Music',bar:'Player',vol:'Volume',
  hms:['hours','minutes','seconds'],opensIn:'This devotional unlocks in',timer:'Time left until the devotional opens',midnight:'It opens at 12 midnight',next:'Next devotional',mean:'In the meantime, do today’s:',doToday:'Do today’s devotional',
  on:'on',listen:'Listen',pauseB:'Pause',songOn:'Song on',songH:'Today’s song',songA:'Don’t forget to listen to',songB:'the song I chose for this day',songC:'You can play it before reading; the background music will pause on its own.',
  prayer:'Prayer',qs:'Questions',love:'With love,',reflection:'Reflection',mine:'My answers',none:'No answer',of:'of',
@@ -166,7 +165,7 @@ en:{loc:'en-US',rd:{h:'Would you like it read to you?',p:'A digital voice on you
   'Read the verses slowly','I recommend reading each Bible passage about three times. Pause to reflect, and let the Holy Spirit show you what He wants to say to you before you read the devotional.',
   'Answer the questions','Take time to answer the questions and talk about your answers with the Holy Spirit. You can write down what He brings to your heart and whatever you are processing.',
   'Enjoy this time with the Father','Receive this moment as a space of refreshment and connection with God. He still speaks today; He wants to know you deeply and also to make Himself known in your life.','✨ It’s time to begin!']},
-pt:{loc:'pt-BR',rd:{h:'Quer que eu leia para você?',p:'Uma voz digital do seu aparelho lê os versículos, a reflexão, a oração e as perguntas.',go:'Ouvir o devocional',pause:'Pausar',more:'Continuar ouvindo',back:'Repetir a frase',again:'Começar de novo',end:'A leitura terminou.',none:'Este aparelho não tem uma voz em português. Você pode adicioná-la nas configurações de voz ou leitura do celular.',err:'A voz parou. Toque para continuar ouvindo.',of:(i,n)=>`Frase ${i} de ${n}`,v:'versículo',to:'ao',cor:['Primeira','Segunda'],lead:['Oração.','Perguntas para refletir.']},doc:'Devocionais diários',ask:'Em que idioma você deseja ler?',logo:'Devocionais',back:'Página inicial',nav:'Música',bar:'Reprodutor',vol:'Volume',
+pt:{loc:'pt-BR',doc:'Devocionais diários',ask:'Em que idioma você deseja ler?',logo:'Devocionais',back:'Página inicial',nav:'Música',bar:'Reprodutor',vol:'Volume',
  hms:['horas','minutos','segundos'],opensIn:'Este devocional será liberado em',timer:'Tempo que falta para o devocional abrir',midnight:'Abre à meia-noite',next:'Próximo devocional',mean:'Enquanto isso, faça o de hoje:',doToday:'Fazer o devocional de hoje',
  on:'no',listen:'Ouvir',pauseB:'Pausar',songOn:'Canção no',songH:'A canção de hoje',songA:'Não se esqueça de ouvir',songB:'a canção que escolhi para este dia',songC:'Você pode colocá-la antes de ler; a música de fundo vai pausar sozinha.',
  prayer:'Oração',qs:'Perguntas',love:'Com amor,',reflection:'Reflexão',mine:'Minhas respostas',none:'Sem resposta',of:'de',
@@ -416,7 +415,7 @@ function cards(){const c=$('cards');if(!c)return;const n=s=>String(s||'').normal
 function reader(d){const l=all(),i=l.indexOf(d),a=l[i+1],b=l[i-1],v=verses(d.verse),q=qsOf(d),k=keysOf(d),an=ansOf(d);
  return`<section class="hero" style="--h:${dark(d.scene)}">${scene(d.scene)}<div class="in read"><p>${meta(d)}</p><h1>${esc(d.title)}</h1><p>${esc(d.ref)}</p></div></section>
  ${seen(d.id)?player(d):''}${seen(d.id)?'':`<article class="in read intro">${INTRO()}<div class="start"><p class="cue">${X.cue}<svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M4 19l11 11 11-11"/></svg></p>${song(mus(d))?`<button class="go" data-begin="${esc(d.id)}" data-play="${esc(mus(d))}">${X.withM}</button><button data-begin="${esc(d.id)}">${X.noM}</button>`:`<button class="go" data-begin="${esc(d.id)}">${X.startR}</button>`}</div></article>`}
- <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">${X.seeIntro}</button></div>${readCard(d)}${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}<div class="txt">${linked(d)}</div>
+ <article class="in read" id="lect" ${seen(d.id)?'':'hidden'}><div><button data-intro="${esc(d.id)}">${X.seeIntro}</button></div>${v.length?`<div class="verses">${v.map(x=>`<blockquote>${x.t?`<p class="vs">${esc(x.t)}</p>`:''}${x.c?`<cite>${esc(x.c)}</cite>`:''}</blockquote>`).join('')}</div>`:''}<div class="txt">${linked(d)}</div>
  ${d.prayer?`<section class="pray"><h2>${X.prayer}</h2><div class="txt">${esc(clean(d.prayer).trim())}</div></section>`:''}
  ${signature()}
  ${q.length?`<section id="qs" data-id="${esc(d.id)}"><h2>${X.qsH}</h2>${q.map((t,i)=>`<label for="a-${i}">${i+1}. ${esc(t)}<textarea id="a-${i}" data-q="${esc(k[i])}" rows="4" maxlength="6000" placeholder="${X.write}">${esc(an[k[i]])}</textarea></label>`).join('')}<label for="who">${X.who}<input id="who" maxlength="80" value="${esc(reader1())}"></label><p class="s">${X.priv}</p></section>`:''}
@@ -433,7 +432,6 @@ const INTRO=()=>{const[h,p,b,h1,p1,o,pr,h2,p2,h3,p3,h4,p4,end]=X.I,li=(n,h,x)=>`
 const begun={};const seen=id=>!!begun[id];const setSeen=(id,v)=>{begun[id]=v};
 let view='';
 function route(){
- if(rd.on)hush();rd.i=0;
  const h=location.hash.slice(1)||'inicio',id=h.slice(2),d=h.startsWith('d-')&&all().find(x=>x.id===id);
  const moved=h!==view;view=h;let m=null,html;
  if(h.startsWith('d-')){if(d){html=reader(d);m=mus(d)}else if(ready&&nextUp()?.id===id)html=home();else html=`<section class="in list"><h1>${ready?X.gone:X.loading}</h1><div><a class="btn" href="#inicio">${X.seeAll2}</a></div></section>`}
@@ -443,43 +441,6 @@ function route(){
  if(m&&!cur&&seen(id)){cur=m;st='off'}
  $('back').hidden=h==='inicio'||!!html.includes('id="cards"');$('logo').hidden=!$('back').hidden;
  app.innerHTML=html;if($('q'))cards();skies();paint();if(ready){count(h==='musica'?'/musica':d?'/1-abrio/'+slug(d):'/');watchEnd()}if(moved)scrollTo(0,0)}
-/* ---------- Lectura en voz alta, con la voz que trae cada dispositivo ---------- */
-const synth=window.speechSynthesis;
-let rd={id:'',lang:'',q:[],i:0,on:false,run:0},lock=null;
-/* Lo escrito para leer no siempre suena bien: 91:1 se diría como una hora */
-const spoken=t=>{const x=X.rd;return clean(t).replace(/\s*(RVR1960|PDT|\(WEB\)|· Bíblia Portuguesa Mundial)/g,'')
- .replace(/\b([12]) (?=\p{Lu})/gu,(_,n)=>x.cor[n-1]+' ').replace(/(\d+):(\d+)/g,`$1, ${x.v} $2`).replace(/(\d+)\s*[-–]\s*(\d+)/g,`$1 ${x.to} $2`)
- .replace(/SEÑOR|SENHOR|DIOS|DEUS|LORD/g,w=>w[0]+w.slice(1).toLowerCase()).replace(/\p{Extended_Pictographic}|\ufe0f/gu,'').replace(/[«»“”‘•*]/g,'').replace(/[ \t]+/g,' ').trim()};
-/* Frases cortas: las voces del celular se cortan con textos largos */
-const phrases=t=>spoken(t).split('\n').flatMap(l=>l.match(/[^.!?…]+[.!?…]*["”)]*\s*/g)||[]).flatMap(p=>{const o=[];p=p.trim();while(p.length>190){let c=Math.max(p.lastIndexOf(';',190),p.lastIndexOf(':',190),p.lastIndexOf(',',190));if(c<60)c=p.lastIndexOf(' ',190);if(c<1)c=190;o.push(p.slice(0,c+1).trim());p=p.slice(c+1).trim()}o.push(p);return o}).filter(p=>/[\p{L}\d]/u.test(p));
-const script=d=>{const v=verses(d.verse),q=qsOf(d);return[d.title.replace(/[^.!?]$/,'$&.'),...v.flatMap(x=>[x.t,x.c&&x.c+'.']),d.body,...(d.prayer?[X.rd.lead[0],d.prayer]:[]),...(q.length?[X.rd.lead[1],...q]:[]),d.after].filter(Boolean).flatMap(phrases)};
-const voice=()=>{const L=lang,pref={es:['es-MX','es-US','es-419','es-CO','es-ES'],en:['en-US','en-GB'],pt:['pt-BR','pt-PT']}[L];
- const odd=/eddy|flo|grand|reed|rocko|sandy|shelley|eloquence|espeak|compact/i,good=/natural|neural|premium|enhanced|mejorada|siri|google|paulina|m[oó]nica|luciana|samantha|ava/i;
- const pts=v=>{const c=v.lang.replace('_','-'),k=pref.indexOf(c);return(good.test(v.name+v.voiceURI)?40:0)-(odd.test(v.name+v.voiceURI)?60:0)+(k<0?0:20-k*4)};
- return synth.getVoices().filter(v=>v.lang.slice(0,2).toLowerCase()===L).sort((a,b)=>pts(b)-pts(a))[0]};
-const awake=async on=>{try{if(on)lock||=await navigator.wakeLock?.request('screen');else{const l=lock;lock=null;await l?.release()}}catch{lock=null}};
-const showRead=m=>{const b=$('rdgo');if(!b)return;const on=rd.on,mid=rd.i>0&&rd.i<rd.q.length;b.textContent=on?X.rd.pause:mid?X.rd.more:X.rd.go;$('rdx').hidden=!(on||mid);$('rdm').textContent=m||(on||mid?X.rd.of(rd.i+1,rd.q.length):'')};
-/* Ordenar "parar" justo antes de hablar deja muda la voz en varios celulares: solo se para si está hablando */
-const shut=()=>{if(synth&&(synth.speaking||synth.pending)){synth.cancel();return true}return false};
-const hush=m=>{rd.run++;rd.on=false;clearTimeout(rd.t);shut();awake(false);showRead(m)};
-function speak(){const k=++rd.run;clearTimeout(rd.t);const busy=shut();rd.on=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
- const list=synth.getVoices(),v=voice();if(list.length&&!v)return hush(X.rd.none);
- let plain_=false,tries=0;
- const next=()=>{if(k!==rd.run)return;if(rd.i>=rd.q.length){rd.i=0;return hush(X.rd.end)}
-  let live=false;const u=new SpeechSynthesisUtterance(rd.q[rd.i]);rd.u=u;u.lang=v?.lang?.replace('_','-')||X.loc;if(v&&!plain_)u.voice=v;u.rate=.95;u.volume=1;
-  showRead(X.rd.of(rd.i+1,rd.q.length)+(PRE?' · '+(plain_||!v?'voz del sistema':v.name)+(tries?' · intento '+(tries+1):''):''));
-  const again=why=>{if(k!==rd.run)return;clearTimeout(rd.t);u.onend=u.onerror=u.onstart=null;if(++tries>2)return hush(X.rd.err+(PRE?' ('+why+', '+list.length+' voces)':''));plain_=true;shut();rd.t=setTimeout(next,250)};
-  u.onstart=()=>{live=true;clearTimeout(rd.t)};
-  u.onend=()=>{if(k!==rd.run)return;clearTimeout(rd.t);if(!live&&performance.now()-t0<60)return again('sin sonido');tries=0;rd.i++;next()};
-  u.onerror=e=>{if(k===rd.run)again(e.error||'error')};
-  const t0=performance.now();synth.resume?.();synth.speak(u);rd.t=setTimeout(()=>{if(!live)again('no arrancó')},4000)};
- if(busy)rd.t=setTimeout(next,250);else next();awake(true)}
-const readBtn=(a,d)=>{if(rd.id!==d.id||rd.lang!==lang||!rd.q.length){rd.run++;rd={...rd,id:d.id,lang,q:script(d),i:0,on:false}}
- if(a==='go'&&rd.on)return hush();if(a==='back')rd.i=Math.max(0,rd.i-1);if(a==='again')rd.i=0;
- if(st==='on'||st==='load')pause();speak()};
-synth?.getVoices();
-const readCard=d=>synth&&PRE?`<section class="rd"><h2>${X.rd.h}</h2><p>${X.rd.p}</p><div class="row"><button class="go" id="rdgo" data-read="go" data-rid="${esc(d.id)}">${X.rd.go}</button><span class="row" id="rdx" hidden><button data-read="back" data-rid="${esc(d.id)}">${X.rd.back}</button><button data-read="again" data-rid="${esc(d.id)}">${X.rd.again}</button></span></div><p class="s" id="rdm" role="status"></p></section>`:'';
-addEventListener('pagehide',()=>{if(rd.on)hush()});
 /* ---------- Conteo anónimo de visitas: solo la pantalla vista, nunca nombres ni respuestas ---------- */
 const slug=d=>clean((d.base||d).title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 const told=new Set();
@@ -489,10 +450,9 @@ const endEye='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEa
 const watchEnd=()=>{endEye?.disconnect();const b=app.querySelector('#lect:not([hidden]) [data-pdf]');if(b)endEye?.observe(b)};
 /* ---------- Acciones ---------- */
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){cards();return skies()}if(t.id==='who')return store.set('dv-reader',t.value||null);if(t.dataset.q){const id=$('qs').dataset.id,a=ans[id]||={};a[t.dataset.q]=t.value;store.set('dv-a-'+id,JSON.stringify(a))}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-lang],[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf],[data-read]');if(!t)return;const s=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-lang],[data-out],[data-open],[data-begin],[data-intro],[data-try],[data-copy],[data-pdf]');if(!t)return;const s=t.dataset;
  if(s.lang){setLang(s.lang);sift();route()}
  else if(s.out!=null){if(st==='on'||st==='load')pause()}
- else if(s.read)readBtn(s.read,all().find(x=>x.id===s.rid));
  else if(s.open){setSeen(s.open,false);if(cur)stop()}
  else if(s.begin){setSeen(s.begin,true);{const d=all().find(x=>x.id===s.begin);if(d)count('/2-empezo/'+slug(d))}if(s.play)play(s.play);route();($('song')||$('lect'))?.scrollIntoView()}
  else if(s.intro){setSeen(s.intro,false);if(cur)stop();route();document.querySelector('.intro')?.scrollIntoView()}
